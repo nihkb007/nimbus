@@ -1,0 +1,28 @@
+{
+  "_doc": "Script Include metadata; the source is <name>.js in this folder. Global scope, server side only, not client callable.",
+  "records": [
+    { "name": "IntuneImagingUtil", "description": "Nimbus: errors, tokens and hashes, time, settings, variables, credentials, Azure Blob SAS signing." },
+    { "name": "IntuneImagingNaming", "description": "Nimbus: the OSDNameComputer naming rule (site, chassis letter, serial) and name checks." },
+    { "name": "IntuneImagingPlan", "description": "Nimbus: builds GET job/{jobId}/plan (Windows build, driver pack, engine, variables, ready check)." },
+    { "name": "IntuneImagingProcessor", "description": "Nimbus: device API (boot/hello, boot/claim, job plan, event, secret, logsas, control) and technician actions." },
+    { "name": "IntuneImagingApp", "description": "Nimbus: the phone app routes (tech/me, my jobs, job brief, notifications and their read state)." },
+    { "name": "IntuneImagingRest", "description": "Nimbus: Scripted REST glue; the contract's result and error shapes." },
+    { "name": "IntuneImagingStart", "description": "Nimbus: Image a device (look up a device by the code on its screen, find devices to get ready, their task sequences)." },
+    { "name": "IntuneImagingContent", "description": "Nimbus: the content library (Windows images, driver packs, files published to Azure) and custom steps; resolves content in plans." },
+    { "name": "IntuneImagingBuilder", "description": "Nimbus: the task sequence Builder API (list, open, create, draft edits, submit, approve, retire)." },
+    { "name": "IntuneImagingMenu", "description": "Nimbus: the device boot menu (hello menu and pin answers, boot/pin, boot/menu, start) and tech PINs (contract draft 4)." },
+    { "name": "IntuneImagingServer", "description": "Nimbus: the Nimbus Server channel (signed requests, results and status in the requests container), boot media builds and engine publishing." },
+    { "name": "IntuneImagingBridge", "description": "Nimbus: the bridge to IntuneSync (named methods only, never the Graph token): a device's BitLocker recovery key from Entra for a job keeping the user's files, with IntuneSync's credential audit. Also the Intune and Entra records of a device, its Intune_ groups, and taking an old record out of an assigned Intune_ group on a reimage." },
+    { "name": "IntuneImagingCrypto", "description": "Nimbus: RSA-OAEP encryption to a Nimbus Server link key (set-links), certificate parsing, SHA-256 and SHA-1. Encrypts only." },
+    { "name": "IntuneImagingInsights", "description": "Nimbus: Imaging > Insights (speed, devices, places, process and reliability from the jobs and their step timeline)." },
+    { "name": "IntuneImagingStatus", "description": "Nimbus: Imaging > Status (services online, up to date, waiting for an admin, check-ins and alerts) and the 5-minute status check." },
+    { "name": "IntuneImagingAdmin", "description": "Nimbus: Imaging > Settings actions (settings, splash variables, write-only credentials, Azure test, server links). Nimbus Admin only." },
+    { "name": "IntuneImagingEnroll", "description": "Nimbus: Enrollment Repair (tech/enroll/codes, enroll/claim, the enroll job's events, package release, brief and job page data)." },
+    { "name": "IntuneImagingModelRules", "description": "Nimbus: model quirk learning (58d, 58e): BIOS settings a model refuses or lacks and drivers it misses, learned from real jobs, carried in plans as model.rules, switched off or on by a Nimbus Admin." },
+    { "name": "IntuneImagingAzureTest", "description": "Nimbus: Azure Boot proven once per model (the plan's azureBootTest, the boot/azure-test device routes, Insights' Azure Boot by Model and Retry)." },
+    { "name": "IntuneImagingDiagnostics", "description": "Nimbus: job diagnostics on the job page (drivers, network and download, where the time went) and the log viewer (scrubbed log text from Azure, short-lived download links). Nimbus Admin only, read only." },
+    { "name": "IntuneImagingDashboards", "description": "Nimbus: the Dashboards list for kiosk displays (pages, seconds per page, full screen, Teams, the service account sign-in name, sites); the Dashboard display step picks them by reference and each job carries them as plan.dashboards." },
+    { "name": "IntuneImagingRenew", "description": "Nimbus: renewing the Entra enrollment package from ServiceNow (docs/16): the template kept in the credential table with its secrets masked on the page, the renew-package request to Nimbus Server, live progress, the lab test pinned to one job, and the switch." },
+    { "name": "IntuneImagingBatch", "description": "Nimbus Bulk Imaging: batches of up to 100 serials under the technician's name (CSV, Excel or typed), Check the List, one normal assignment per serial, a window of 3 days by default and 7 at most, Cancel Batch and Cancel One." }
+  ]
+}

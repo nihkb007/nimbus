@@ -1,0 +1,444 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide" xmlns:j2="null" xmlns:g2="null">
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Imaging Overview - Intune CMDB Sync</title>
+  <style>
+  :root{color-scheme:light}
+  html,body{color-scheme:light;background:#f8fafc;color:#0f172a}
+  input,select,textarea{background-color:#fff;color:#0f172a;-webkit-text-fill-color:#0f172a;color-scheme:light}
+  option{background-color:#fff;color:#0f172a;-webkit-text-fill-color:#0f172a}
+  table{background-color:#fff}
+  thead th{color:#0f172a}
+  tbody tr,tbody td{background-color:#fff;color:#0f172a}
+  ::selection{background-color:#2563eb;color:#fff}
+:root{--navy:#0f1b35;--blue:#2563eb;--blue2:#1d4ed8;--cyan:#06b6d4;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--purple:#7c3aed;--bg:#f8fafc;--card:#fff;--border:#e2e8f0;--text:#1e293b;--text2:#64748b;--sidebar-w:240px;--radius:10px;--shadow:0 1px 4px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.06);--transition:.18s ease}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+a{text-decoration:none;color:inherit}
+a:hover,a:focus,a:active{text-decoration:none}
+.nav-item,.nav-item.active,.nav-item:hover,.nav-item:focus,.nav-item:visited,.nav-item.active:hover{text-decoration:none !important}
+button{cursor:pointer;border:none;outline:none;font-family:inherit}
+.app-shell{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:var(--navy);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:200;overflow-y:auto}
+.sidebar-logo{display:flex;align-items:center;gap:10px;padding:20px 18px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sidebar-logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--blue),var(--cyan));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--on-accent);font-weight:700;flex-shrink:0;box-shadow:0 2px 8px rgba(37,99,235,.4)}
+.sidebar-logo-text{line-height:1.2}
+.sidebar-logo-name{font-size:13.5px;font-weight:700;color:#fff}
+.sidebar-logo-ver{font-size:10px;color:var(--cyan);font-weight:500}
+.sidebar-section{padding:14px 10px 4px 18px;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,.3)}
+.sidebar-nav{flex:1;padding:8px 10px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:rgba(255,255,255,.65);font-size:13.5px;font-weight:500;margin-bottom:2px;transition:background var(--transition),color var(--transition)}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-item.active{background:linear-gradient(90deg,rgba(37,99,235,.55),rgba(6,182,212,.25));color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--cyan)}
+.nav-icon{display:inline-block;width:20px;text-align:center;font-size:16px;flex-shrink:0}
+.sidebar-footer{border-top:1px solid rgba(255,255,255,.08);padding:14px 16px;display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--on-accent);font-weight:700;flex-shrink:0}
+.avatar-info{line-height:1.25;overflow:hidden}
+.avatar-name{font-size:12px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avatar-role{font-size:10px;color:rgba(255,255,255,.5)}
+.main-area{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.page-body{padding:24px;flex:1}
+.card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
+.card-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+.card-title{font-size:14.5px;font-weight:700}
+.card-body{padding:20px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;transition:all var(--transition)}
+.btn-primary{background:var(--blue);color:var(--on-accent)}
+.btn-primary:hover{background:var(--blue2)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:hover{filter:brightness(.93)}
+.btn-secondary{background:var(--line);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--card)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.data-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.data-table thead tr{background:var(--surface2);border-bottom:2px solid var(--border)}
+.data-table th{padding:10px 14px;text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text2)}
+.data-table td{padding:10px 14px;border-bottom:1px solid var(--border)}
+.data-table tbody tr:hover{background:var(--surface2)}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11.5px;font-weight:600}
+.badge-success{background:var(--ok-bg);color:var(--ok-fg)}
+.badge-error{background:var(--err-bg);color:var(--err-fg)}
+.badge-warning{background:var(--warn-bg);color:var(--warn-fg)}
+.badge-neutral{background:var(--surface2);color:var(--text)}
+.badge-info{background:var(--info-bg);color:var(--info-fg)}
+.badge-purple{background:var(--violet-bg);color:var(--violet-fg)}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-state{text-align:center;padding:40px;color:var(--text2)}
+:root{--surface2:#f8fafc;--line:#f1f5f9;--heading:#0f1b35;--accent-soft:#1d4ed8;--ok-bg:#dcfce7;--ok-fg:#15803d;--warn-bg:#fef9c3;--warn-fg:#a16207;--err-bg:#fee2e2;--err-fg:#b91c1c;--info-bg:#dbeafe;--info-fg:#1d4ed8;--violet-bg:#f3e8ff;--violet-fg:#7c3aed}
+
+.nim-wrap{max-width:none;width:100%;box-sizing:border-box}
+.nim-narrow{max-width:760px}
+.nim-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(360px,1fr);gap:16px;align-items:start}
+@media (max-width:1100px){.nim-grid{grid-template-columns:minmax(0,1fr)}}
+.nim-stack{display:flex;flex-direction:column;gap:16px}
+.nim-stack .card{margin-bottom:0}
+.card-header .nim-sub{font-size:12px;color:var(--text2);margin-left:10px;font-weight:400}
+.card-header .nim-act{margin-left:auto;display:flex;gap:8px}
+.nim-f{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.nim-lbl{font-size:12.5px;font-weight:700;color:var(--heading)}
+.nim-in{width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;font-family:inherit;background:var(--card);color:var(--text);outline:none}
+.nim-in:focus{border-color:var(--blue)}
+.nim-in:disabled{opacity:.6}
+.nim-hint{font-size:12.5px;color:var(--text2);line-height:1.5;margin:0}
+.nim-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.nim-two{grid-template-columns:minmax(0,1fr)}}
+.nim-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nim-dev{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;padding:12px 14px;margin-bottom:16px;border:1px solid var(--border);border-radius:10px;background:var(--surface2)}
+.nim-dev b{color:var(--heading);font-size:14px}
+.nim-small{font-size:12.5px;color:var(--text2);line-height:1.5;margin-top:3px}
+.nim-name{display:flex;align-items:stretch}
+.nim-name select{border-radius:8px 0 0 8px;width:auto;min-width:110px}
+.nim-suffix{display:inline-flex;align-items:center;padding:0 12px;border:1px solid var(--border);border-left:none;border-radius:0 8px 8px 0;background:var(--surface2);font-family:Consolas,'Cascadia Mono',monospace;font-size:13.5px;color:var(--heading);white-space:nowrap}
+.nim-mono{font-family:Consolas,'Cascadia Mono',monospace}
+.nim-foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--border);background:var(--surface2)}
+.nim-msg{padding:11px 14px;border-radius:8px;font-size:13px;line-height:1.5;margin-bottom:16px;border:1px solid var(--border)}
+.nim-msg.ok{background:var(--ok-bg);color:var(--ok-fg)}
+.nim-msg.err{background:var(--err-bg);color:var(--err-fg)}
+.nim-msg.warn{background:var(--warn-bg);color:var(--warn-fg)}
+.nim-msg.info{background:var(--info-bg);color:var(--info-fg)}
+
+.nim-msg a,.nim-msg b{color:inherit}
+.nim-msg a{text-decoration:underline;font-weight:600}
+.nim-okline{font-size:12.5px;color:var(--fg-green)}
+.nim-badline{font-size:12.5px;color:var(--fg-red)}
+.nim-empty{padding:14px 16px;border:1px dashed var(--border);border-radius:10px;font-size:13px;color:var(--text2);line-height:1.5}
+.nim-pick{margin-top:4px;border:1px solid var(--border);border-radius:8px;background:var(--card);overflow:hidden}
+.nim-pick button{display:block;width:100%;text-align:left;padding:8px 12px;background:var(--card);color:var(--text);font-size:13px;border-bottom:1px solid var(--border)}
+.nim-pick button:hover,.nim-pick button:focus{background:var(--surface2)}
+.nim-pick .nim-small{margin:0}
+.nim-chosen{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);font-size:13px;color:var(--text)}
+.nim-chosen b{color:var(--heading)}
+.nim-kv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 12px;font-size:13px}
+.nim-kv dt{color:var(--text2)}
+.nim-kv dd{margin:0;color:var(--text);overflow-wrap:anywhere}
+.nim-link{color:var(--blue);font-weight:600}
+.nim-link:hover{text-decoration:underline}
+.nim-linkbtn{background:none;border:0;padding:0;cursor:pointer;font:inherit;font-weight:600}
+
+.nim-dlg-back{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.nim-dlg{width:100%;max-width:460px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;box-shadow:0 18px 48px rgba(0,0,0,.45)}
+.nim-dlg-title{font-weight:800;color:var(--heading);font-size:15px;margin-bottom:8px}
+.nim-dlg-text{margin:0 0 16px;color:var(--text);font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}
+.nim-dlg-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.nim-dlg .btn-danger{background:var(--fg-red);border-color:var(--fg-red);color:#fff}
+
+.nim-tcb{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:12px 16px;margin:0 0 16px;border-radius:10px;background:var(--warn-bg);border:1px solid var(--fg-amber);color:var(--warn-fg)}
+.nim-tcb-ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--fg-amber);color:var(--card);font-weight:800;flex:none}
+.nim-tcb p{margin:0;flex:1 1 320px;min-width:0;font-size:13.5px;line-height:1.5}
+.nim-tcb b{font-weight:700}
+.nim-tcb .btn{flex:none}
+.nim-state{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;padding:2px 10px;border-radius:999px;border:1px solid var(--border);white-space:nowrap;color:var(--text2);background:transparent}
+.nim-state i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.nim-state.ok{color:var(--fg-green);border-color:var(--fg-green)}
+.nim-state.warn{color:var(--fg-amber);border-color:var(--fg-amber)}
+.nim-state.bad{color:var(--fg-red);border-color:var(--fg-red)}
+.ts-fin{display:inline-block;vertical-align:middle;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--border);margin-left:4px;white-space:nowrap}
+.ts-fin.en{color:var(--blue);border-color:var(--blue)}
+.ts-fin.hy{color:var(--fg-amber);border-color:var(--fg-amber)}
+
+.nim-appbar,.nim-appnote{display:none}
+html.nim-inapp,html.nim-inapp body{overflow-x:hidden;max-width:100%}
+html.nim-inapp body{padding:0 !important;margin:0 !important}
+.nim-inapp #intuneFeed,.nim-inapp .nim-noapp,.nim-inapp a[href*="intune_imaging_start"]{display:none !important}
+.nim-inapp .nim-appnote{display:block}
+html.nim-inapp .sidebar,html.nim-inapp .navdrawer-btn,html.nim-inapp .navdrawer-scrim{display:none !important}
+html.nim-inapp .main-area::before{content:none !important;display:none !important}
+.nim-inapp .main-area{margin-left:0 !important;width:100%;max-width:100%;min-width:0}
+.nim-inapp .nim-appbar{display:flex;align-items:center;position:sticky;top:0;z-index:900;box-sizing:border-box;width:100%;min-height:44px;margin:0;
+  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));
+  background-color:var(--bg);background-image:linear-gradient(var(--card),var(--card));border-bottom:1px solid var(--border);isolation:isolate}
+.nim-appback{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--blue);font-weight:600;font-size:14px}
+.nim-appback:hover,.nim-appback:focus-visible{text-decoration:underline}
+@media (max-width:760px){
+.nim-inapp .page-body{padding:12px 12px 24px}
+.nim-inapp .card-header{flex-wrap:wrap;gap:8px;padding:12px 14px}
+.nim-inapp .card-body{padding:14px}
+.nim-inapp .card{max-width:100%}
+.nim-inapp .page-body table.sl-tbl,.nim-inapp .page-body table.tb-mt{display:block;max-width:100%;overflow-x:auto}
+.nim-inapp .nim-rows{display:block;width:100%;max-width:100%;border:0;table-layout:auto}
+.nim-inapp .nim-rows colgroup,.nim-inapp .nim-rows thead{display:none}
+.nim-inapp .nim-rows tbody,.nim-inapp .nim-rows tfoot{display:block}
+.nim-inapp .nim-rows tr{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;padding:10px 12px;border-bottom:1px solid var(--border);background:transparent}
+.nim-inapp .nim-rows tr:last-child{border-bottom:0}
+.nim-inapp .nim-rows td,.nim-inapp .nim-rows tbody th{display:block;flex:1 1 100%;min-width:0;box-sizing:border-box;width:auto !important;padding:0;border:0;
+  text-align:left;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:13px;line-height:1.45}
+.nim-inapp .nim-rows td[data-label]{position:relative;padding-left:104px;min-height:18px}
+.nim-inapp .nim-rows td[data-label]::before{content:attr(data-label);position:absolute;left:0;top:1px;width:96px;font-size:11.5px;font-weight:600;
+  line-height:1.5;color:var(--text2);white-space:normal}
+.nim-inapp .nim-rows .nim-rowtitle{flex:1 1 auto;width:auto;order:-2;padding-left:0;font-weight:700;color:var(--heading);font-size:14px}
+.nim-inapp .nim-rows .nim-rowtitle::before{content:none}
+.nim-inapp .nim-rows .nim-chipcell{display:contents}
+.nim-inapp .nim-rows .nim-chipcell::before{content:none}
+.nim-inapp .nim-rows .nim-chipcell .nim-chip{order:-1;flex:0 0 auto;margin-left:auto}
+.nim-inapp .nim-rows .nim-chipcell .nim-chiprest{flex:1 1 100%;min-width:0;font-size:12.5px;color:var(--text2)}
+.nim-inapp .nim-rows td:empty{display:none}
+.nim-inapp .nim-rows .nim-bar{max-width:180px}
+.nim-inapp .nim-grid,.nim-inapp .nim-two{grid-template-columns:minmax(0,1fr)}
+.nim-inapp .nim-kv{grid-template-columns:minmax(90px,auto) minmax(0,1fr)}
+.nim-inapp img,.nim-inapp pre{max-width:100%}
+.nim-inapp pre{overflow-x:auto}
+
+.nim-sheet{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;background:var(--bg)}
+.nim-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;min-height:48px;flex:0 0 auto;
+  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));
+  background-color:var(--bg);background-image:linear-gradient(var(--card),var(--card));border-bottom:1px solid var(--border)}
+.nim-sheet-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;font-size:15px;color:var(--heading)}
+.nim-sheet-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:auto;-webkit-overflow-scrolling:touch;
+  padding:12px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.nim-sheet-doc{flex:1 1 auto;width:100%;min-height:70vh;border:0;border-radius:8px;background:#fff}
+.nim-sheet-log{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 Consolas,Menlo,monospace;color:var(--text)}
+html.nim-sheet-on,html.nim-sheet-on body{overflow:hidden}
+}
+.nim-how{margin-top:8px;border:1px solid var(--border);border-radius:8px;padding:8px 12px;background:var(--card)}
+.nim-how summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--text);list-style:none}
+.nim-how summary::-webkit-details-marker{display:none}
+.nim-how summary::before{content:"\25B8";display:inline-block;width:16px;color:var(--text2)}
+.nim-how[open] summary::before{content:"\25BE"}
+.nim-how ol,.nim-how ul{margin:6px 0 8px;padding-left:20px;font-size:12.5px;line-height:1.5;color:var(--text)}
+.nim-how li{margin:3px 0}
+.nim-how .nim-hint{margin:6px 0 0}
+
+.nim-wrap button.ph-btn,html button.ph-btn{color:var(--heading);background:color-mix(in srgb,var(--blue) 16%,var(--card));border:1px solid color-mix(in srgb,var(--blue) 40%,var(--border))}
+html button.ph-btn:hover{border-color:var(--blue)}
+
+
+#nim-pagecss-at{--nim-pagecss:1}
+  </style>
+  <!-- Nimbus in the phone app (inapp=1): no sidebar, a Back to Deskside bar, inapp=1 kept on Nimbus links (shared.client.js). A Nimbus
+       page opened from another Nimbus page in app mode stays in app mode; inapp=0 or any other way in turns it off. -->
+  <script>(function(){try{var q=new URLSearchParams(window.location.search),v=q.get('inapp'),k='nimInapp',on=v==='1',r=String(document.referrer||'');if(v==='0'){sessionStorage.removeItem(k);}else if(!on){if(sessionStorage.getItem(k)==='1'){if(r.indexOf('/intune_imaging_')!==-1){on=true;}else{sessionStorage.removeItem(k);}}}if(!on){return;}sessionStorage.setItem(k,'1');document.documentElement.className+=' nim-inapp';try{var t=localStorage.getItem('intune_mobile_theme')||'',W={light:['#eef1f6','#ffffff','#2f7df6'],dark:['#080a0f','#141922','#5b9cff'],matrix:['#000600','#030f05','#00ff41'],ironman:['#070a0e','#121821','#7fe9ff'],sentinel:['#050b0a','#0a1614','#2ef0c0'],cyberpunk:['#07090c','#0e1b21','#fcee0a'],visor:['#03050a','#10132a','#8f7cff']},dk=t?t!=='light':(window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)').matches:false),sk=t?t:(dk?'dark':'light'),s=W[sk]||(dk?W.dark:W.light),de=document.documentElement,D=dk?'--navy:#080e1b;--bg:#0b1220;--card:#131c2f;--surface2:#1a2540;--line:#1f2a44;--border:#26324d;--text:#e6ecf7;--text2:#93a2bd;--heading:#f1f5ff;--blue:#4b86f7;--blue2:#6d9dfb;--cyan:#22c8e0;--green:#34d17f;--amber:#f0b23c;--red:#f46a6a;--purple:#9b7cf0;--accent-soft:#6d9dfb;--btn-hover-bg:#1c2a45;--btn-hover-ink:#e6ecf7;--btn-hover-line:#6d9dfb;--btn-hover-glow:rgba(109,157,251,.22);--toggle-track:#3a4a6b;--toggle-knob:#e6ecf7;--toggle-knob-edge:rgba(0,0,0,.45);--toggle-knob-shadow:rgba(0,0,0,.55);--btn-pri-bg:#2b5fd0;--btn-pri-ink:#ffffff;--btn-pri-hover:#2450b8;--btn-dng-bg:#a52a2a;--btn-dng-ink:#ffffff;--btn-dng-hover:#8f2222;--on-accent:#08101f;--on-cyan:#04222a;--sel-bg2:#2a52b8;--sel-ink2:#ffffff;--focus-ring:rgba(75,134,247,.25);--overlay:rgba(2,6,16,.66);--toggle-off:rgba(255,255,255,.16);--toggle-thumb:#e8eefb;--sidebar-ink:rgba(255,255,255,.62);--sidebar-ink2:rgba(255,255,255,.66);--ok-bg:rgba(52,209,127,.14);--ok-fg:#5fe0a0;--err-bg:rgba(244,106,106,.14);--err-fg:#ff9090;--warn-bg:rgba(240,178,60,.15);--warn-fg:#f5c76b;--info-bg:rgba(75,134,247,.16);--info-fg:#8ab2ff;--violet-bg:rgba(155,124,240,.16);--violet-fg:#b79bf5;--fg-red:#ff9b9b;--fg-green:#6ee7a8;--fg-amber:#f7cd7d;--fg-blue:#9dc0ff;--fg-violet:#c4aaf7;--fg-cyan:#7fd7ea;--glass:rgba(255,255,255,.055);--glass-edge:rgba(255,255,255,.10);--tint-blue:rgba(75,134,247,.16);--tint-cyan:rgba(34,200,224,.15);--tint-green:rgba(52,209,127,.15);--tint-amber:rgba(240,178,60,.16);--tint-red:rgba(244,106,106,.16);--tint-violet:rgba(155,124,240,.16);--tint-grey:rgba(147,162,189,.14);--edge-blue:rgba(75,134,247,.34);--edge-amber:rgba(240,178,60,.34);--edge-red:rgba(244,106,106,.34);--edge-green:rgba(52,209,127,.32);--edge-violet:rgba(155,124,240,.34);--edge-cyan:rgba(34,200,224,.32);--shadow:0 1px 3px rgba(0,0,0,.5),0 6px 20px rgba(0,0,0,.4)'.split(';'):[],P={'--bg':s[0],'--card':s[1],'--blue':s[2],'--blue2':s[2],'--accent-soft':s[2]},p,q;for(q=0;q!==D.length;q++){p=D[q].indexOf(':');if(p!==-1){de.style.setProperty(D[q].slice(0,p),D[q].slice(p+1));}}if(dk){P['--navy']=s[0];}for(p in P){de.style.setProperty(p,P[p]);}de.style.colorScheme=dk?'dark':'light';de.removeAttribute('data-theme');de.setAttribute('data-apptheme',sk);if(window.MutationObserver){new MutationObserver(function(){if(de.hasAttribute('data-theme')){de.removeAttribute('data-theme');}}).observe(de,{attributes:true,attributeFilter:['data-theme']});}}catch(e2){}if(v!=='1'){q.set('inapp','1');history.replaceState(history.state,'',window.location.pathname+'?'+q.toString()+window.location.hash);}}catch(e){}})();</script>
+</head>
+<body>
+<!-- IntuneSync server-side page gate: deny BEFORE any body/data renders -->
+<g:evaluate var="jvar_intune_ok" object="true">
+  var _ok = false;
+  try { _ok = new IntunePageGate().pageAllowed('intune_imaging_overview', 'x_intune_imaging'); }
+  catch (e) { _ok = false; }
+  _ok;
+</g:evaluate>
+<j:if test="${!jvar_intune_ok}">
+  <div style="max-width:480px;margin:80px auto;text-align:center;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">
+    <div style="font-size:48px;margin-bottom:14px">&#128274;</div>
+    <div style="font-size:22px;font-weight:800;color:var(--heading);margin-bottom:10px">Access Denied</div>
+    <div style="color:var(--text2);font-size:14px">You do not have permission to view this page. Contact your administrator to request the appropriate Intune Sync role.</div>
+    <a href="intune_home.do" style="display:inline-block;margin-top:16px;padding:8px 20px;background:#2563eb;color:#fff;border-radius:8px;font-size:13px;font-weight:600">Back to Dashboard</a>
+  </div>
+</j:if>
+<j:if test="${jvar_intune_ok}">
+<g:evaluate var="jvar_nim" object="false">
+  var d = { counts: {}, running: [], attention: [], scheduled: [], approval: [], finished: [], days30: { ok: 0, bad: 0 }, boot: '', windows: '', error: '' };
+  try {
+    var U = IntuneImagingUtil, T = U.TABLES;
+    var TODAY = '@javascript:gs.beginningOfToday()@javascript:gs.endOfToday()';
+    // Lab and test jobs stay out of every number unless the page is opened with lab=1.
+    var LAB = String(RP.getParameterValue('lab') || '') === '1';
+    var NOLAB = LAB ? '' : '^u_lab=false^ORu_labISEMPTY';
+    function row(j) {
+      return { id: j.getUniqueValue(), number: String(j.getValue('u_number') || ''), name: String(j.getValue('u_device_name') || ''), serial: String(j.getValue('u_serial') || ''),
+        sequence: String(j.u_sequence.getDisplayValue() || ''), owner: String(j.u_owner.getDisplayValue() || ''), state: String(j.getValue('u_state') || ''),
+        stateLabel: String(j.u_state.getDisplayValue() || ''), percent: parseInt(j.getValue('u_percent'), 10) || 0, message: String(j.getValue('u_last_message') || ''),
+        source: String(j.getValue('u_source') || ''), sourceLabel: String(j.u_source.getDisplayValue() || ''), lab: String(j.getValue('u_lab')) === '1' || String(j.getValue('u_lab')) === 'true',
+        requestedBy: String(j.u_requested_by.getDisplayValue() || ''), ticket: String(j.getValue('u_ticket') || ''), created: String(j.getValue('sys_created_on') || ''),
+        started: String(j.getValue('u_started') || ''), finished: String(j.getValue('u_finished') || ''), engine: String(j.getValue('u_engine_version') || ''),
+        wait: U.personWaitOf(j.getValue('u_state'), U.parseJson(j.getValue('u_facts'), {}) || {}) };
+    }
+    function list(key, enc, order, max) {
+      var j = new GlideRecordSecure(T.job);
+      j.addEncodedQuery(enc + NOLAB);
+      j.orderByDesc(order);
+      j.query();
+      var n = 0;
+      while (j.next()) { if (n !== max) d[key].push(row(j)); n++; }
+      d.counts[key] = n;
+    }
+    list('running', 'u_stateINprestaging,starting,imaging,first_boot', 'sys_updated_on', 20);
+    list('attention', 'u_state=needs_attention', 'sys_updated_on', 20);
+    list('scheduled', 'u_state=scheduled', 'sys_created_on', 20);
+    // (58b) The newest screenshot of each job that needs help, for the small picture on its Needs You card.
+    var shots = IntuneImagingStart.newestScreens(d.attention.map(function (x) { return x.id; }));
+    d.attention.forEach(function (x) { if (shots[x.id]) x.screen = shots[x.id]; });
+    // Approvals, finished today and the last 30 days: the same summary every poll reads (start/live?summary=1).
+    var sm = IntuneImagingStart.summary(LAB);
+    d.approval = sm.approval; d.finished = sm.finished; d.counts.approval = sm.counts.approval; d.counts.finished = sm.counts.finished; d.counts.finishedWaiting = sm.counts.finishedWaiting || 0;
+    d.days30 = sm.days30; d.lab = LAB;
+    d.intuneMissing = sm.intuneMissing || []; d.counts.intuneMissing = sm.counts.intuneMissing || 0;
+    var md = new GlideRecordSecure(T.media);
+    md.addQuery('u_type', 'boot_image');
+    md.addQuery('u_state', 'current');
+    md.setLimit(1);
+    md.query();
+    if (md.next()) d.boot = String(md.getValue('u_version') || '');
+    var w = new GlideRecordSecure(T.windows_version || 'u_intune_img_windows_version');
+    w.addQuery('u_status', 'approved');
+    w.orderByDesc('u_build');
+    w.setLimit(1);
+    w.query();
+    if (w.next()) d.windows = String(w.getValue('u_name') || w.getValue('u_release') || '');
+    // Setup checklist: what is still missing before devices can image.
+    var S = U.loadSettings(), ready = [];
+    var key = U.credentialValue(U.get(S, 'nimbus.azure.key_credential'), {});
+    ready.push({ k: 'key', ok: !!key, href: 'intune_imaging_settings.do', t: 'Storage Key', d: 'Paste key1 in Settings, then Test Azure.' });
+    ready.push({ k: 'sign', ok: !!U.get(S, 'nimbus.signing.certificate'), href: 'intune_imaging_settings.do', t: 'Signing Key', d: 'Run tools/nim_signing.js once for this instance.' });
+    var srvState = U.parseJson(U.get(S, 'nimbus.state.servers'), {}) || {}, srvN = 0;
+    for (var sk in srvState) if (srvState.hasOwnProperty(sk)) srvN++;
+    ready.push({ k: 'server', ok: srvN !== 0, href: 'intune_imaging_media.do', t: 'Nimbus Server', d: 'Install Nimbus Server on a Windows server. It shows here once it checks in.' });
+    ready.push({ k: 'boot', ok: !!d.boot, href: 'intune_imaging_media.do', t: 'Boot Media', d: 'Build it in Boot media, then make it Current.' });
+    ready.push({ k: 'win', ok: !!d.windows, href: 'intune_imaging_content.do', t: 'Windows Build', d: 'Check Microsoft for new builds, then approve one.' });
+    var sq = new GlideRecord(T.sequence), sqOk = false;
+    sq.addQuery('u_active', true);
+    sq.addQuery('u_lab', false);
+    sq.query();
+    while (sq.next()) { var mn = String(sq.getValue('u_menu')); if (mn === '0' || mn === 'false') continue; if (String(sq.u_current_version.u_state) === 'approved') sqOk = true; }
+    ready.push({ k: 'seq', ok: sqOk, href: 'intune_imaging_sequences.do', t: 'Task Sequence', d: 'Review a default task sequence, submit it, approve it.' });
+    d.ready = ready;
+    // Admins see the Status verdict as a banner (Imaging > Status, checked every 5 minutes).
+    d.admin = U.isNimbusAdmin();
+    if (d.admin) {
+      var stt = U.parseJson(U.get(S, 'nimbus.state.status'), null);
+      if (stt) d.status = { problems: stt.problems || 0, warnings: stt.warnings || 0, at: String(stt.at || ''), items: stt.items || [] };
+    }
+  } catch (e) { d.error = 'server'; }
+  encodeURIComponent(JSON.stringify(d));
+</g:evaluate>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon"><svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M6.3 8.4A7 7 0 0 1 18.7 9" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/><path d="M18.9 4.4l.2 4.2-4.2.2" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.7 15.6A7 7 0 0 1 5.3 15" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/><path d="M5.1 19.6l-.2-4.2 4.2-.2" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.1" fill="#fff"/><circle cx="12" cy="12" r="1.35" fill="#2563eb"/></svg></div>
+      <div class="sidebar-logo-text">
+        <div class="sidebar-logo-name">Intune Sync</div>
+        <div class="sidebar-logo-ver">v1.0.0</div>
+      </div>
+    </div>
+        <nav class="sidebar-nav">
+      <div class="sidebar-section">Main</div>
+      <a href="intune_assets.do" class="nav-item" data-page="intune_assets"><span class="nav-icon">&#128270;</span>Asset Search</a>
+      <a href="intune_home.do" class="nav-item" data-page="intune_home"><span class="nav-icon">&#127968;</span>Dashboard</a>
+      <a href="intune_reports.do" class="nav-item" data-page="intune_reports"><span class="nav-icon">&#128202;</span>Device Analytics</a>
+      <a href="intune_feature_requests.do" class="nav-item" data-page="intune_feature_requests"><span class="nav-icon">&#128161;</span>Ideas &amp; Feedback</a>
+      <j:if test="${gs.hasRole('x_intune_admin') || gs.hasRole('u_intune_mettel')}"><a href="intune_mettel.do" class="nav-item" data-page="intune_mettel"><span class="nav-icon">&#128752;&#65039;</span>MetTel Portal</a></j:if>
+      <a href="intune_service_board.do" class="nav-item" data-page="intune_service_board"><span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h13A2.5 2.5 0 0 1 21 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-13Zm2 1.3v11.7a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5V6.8H5Z"/><rect x="6.4" y="8.5" width="4.8" height="3.1" rx=".9"/><rect x="6.4" y="12.9" width="4.8" height="4.3" rx=".9"/><rect x="12.8" y="8.5" width="4.8" height="5.6" rx=".9"/></svg></span>Service Board</a>
+      <a href="intune_user_lookup.do" class="nav-item" data-page="intune_user_lookup"><span class="nav-icon">&#128100;</span>User Lookup</a>
+            <div class="sidebar-section">Hardware</div>
+      <a href="intune_lifecycle.do" class="nav-item" data-page="intune_lifecycle"><span class="nav-icon">&#9851;</span>Inactive &amp; Stockroom</a>
+      <a href="intune_fleet_health.do" class="nav-item" data-page="intune_fleet_health"><span class="nav-icon">&#129658;</span>Fleet Health</a>
+      <div class="sidebar-section">Software</div>
+      <j:if test="${gs.hasRole('x_intune_admin')}"><a href="intune_deployment_center.do" class="nav-item" data-page="intune_deployment_center"><span class="nav-icon">&#128225;</span>Deployment Catalog</a>
+      <j:if test="${gs.hasRole('x_intune_operator')}"><a href="intune_collections.do" class="nav-item" data-page="intune_collections"><span class="nav-icon">&#128218;</span>Device Collections</a></j:if>
+      <a href="intune_update_collections.do" class="nav-item" data-page="intune_update_collections"><span class="nav-icon">&#128260;</span>Update Collections</a>
+      <j:if test="${gs.hasRole('x_intune_servicedesk')}"><a href="intune_software_deploy.do" class="nav-item" data-page="intune_software_deploy"><span class="nav-icon">&#128640;</span>Device Deployment</a></j:if>
+      <a href="intune_license_manager.do" class="nav-item" data-page="intune_license_manager"><span class="nav-icon">&#128273;</span>License Manager</a>
+</j:if>
+      <a href="intune_sw_reports.do" class="nav-item" data-page="intune_sw_reports"><span class="nav-icon">&#128202;</span>Report Builder</a>
+      <a href="intune_log_viewer.do" class="nav-item" data-page="intune_log_viewer"><span class="nav-icon">&#128196;</span>Trace Logs</a>
+      <j:if test="${gs.hasRole('x_intune_operator')}"><a href="intune_update_dashboard.do" class="nav-item" data-page="intune_update_dashboard"><span class="nav-icon">&#128737;&#65039;</span>Update Dashboard</a></j:if>
+      <j:if test="${gs.hasRole('x_intune_servicedesk') || gs.hasRole('x_intune_operator') || gs.hasRole('x_intune_epm_approver') || gs.hasRole('x_intune_admin')}"><div class="sidebar-section">Security</div>
+      <j:if test="${gs.hasRole('x_intune_servicedesk') || gs.hasRole('x_intune_operator') || gs.hasRole('x_intune_epm_approver') || gs.hasRole('x_intune_admin')}"><a href="intune_defender.do" class="nav-item" data-page="intune_defender"><span class="nav-icon">&#128737;&#65039;</span>Endpoint Protection</a></j:if>
+      <j:if test="${gs.hasRole('x_intune_localadmin') || gs.hasRole('x_intune_admin')}"><a href="intune_localadmin.do" class="nav-item" data-page="intune_localadmin"><span class="nav-icon">&#129706;</span>Local Admin Access</a></j:if>
+      <j:if test="${gs.hasRole('x_intune_servicedesk') || gs.hasRole('x_intune_operator') || gs.hasRole('x_intune_epm_approver') || gs.hasRole('x_intune_admin')}"><a href="intune_elevation.do" class="nav-item" data-page="intune_elevation"><span class="nav-icon">&#128273;</span>Privilege Management</a></j:if></j:if>
+      <j:if test="${gs.hasRole('x_intune_admin') || gs.hasRole('x_intune_operator')}"><div class="sidebar-section">Administration</div>
+        <a href="intune_admin.do" class="nav-item" data-page="intune_admin"><span class="nav-icon">&#9881;&#65039;</span>Admin Centre</a>
+      <j:if test="${gs.hasRole('x_intune_admin')}"></j:if>
+      <j:if test="${gs.hasRole('x_intune_admin')}"></j:if>
+      <j:if test="${gs.hasRole('x_intune_admin')}"></j:if>
+      <j:if test="${gs.hasRole('x_intune_admin')}"></j:if>
+      <j:if test="${gs.hasRole('x_intune_admin')}"></j:if>
+      <j:if test="${gs.hasRole('x_intune_admin')}">
+      <j:if test="${gs.hasRole('x_intune_admin')}"></j:if></j:if>
+      <j:if test="${gs.hasRole('x_intune_operator')}"></j:if>
+      <j:if test="${gs.hasRole('x_intune_admin')}"></j:if>
+      <j:if test="${gs.hasRole('x_intune_admin')}"></j:if></j:if>
+    </nav>
+    <g:evaluate var="jvar_intune_addons">var _ad = ''; try { _ad = new IntunePageGate().addonsFor(); } catch (e) { _ad = ''; } _ad;</g:evaluate><script>(function(){try{var d="${jvar_intune_addons}";if(!d){return;}var S=JSON.parse(decodeURIComponent(d));var nav=document.querySelector(".sidebar-nav");if(!nav){return;}var cur="";var pm=window.location.pathname.match(/([a-z0-9_]+).do/);if(pm){cur=pm[1];}for(var i=0;i!==S.length;i++){var af=String(S[i].a||S[i].after||"").toLowerCase(),ref=null,hs=nav.querySelectorAll(".sidebar-section:not([data-addon])");if(af){for(var k=0;k!==hs.length;k++){if(String(hs[k].textContent||"").trim().toLowerCase()===af){ref=hs[k+1]||null;}}}var h=document.createElement("div");h.className="sidebar-section";h.setAttribute("data-addon","1");h.textContent=S[i].s;nav.insertBefore(h,ref);for(var j=0;j!==S[i].i.length;j++){var it=S[i].i[j];var a=document.createElement("a");a.href=it.p+".do";a.className="nav-item"+(it.p===cur?" active":"");a.setAttribute("data-page",it.p);var ic=document.createElement("span");ic.className="nav-icon";ic.textContent=it.c;a.appendChild(ic);a.appendChild(document.createTextNode(it.l));nav.insertBefore(a,ref);}}}catch(e){}})();</script><g:evaluate var="jvar_intune_nav">var _n = ''; try { _n = new IntunePageGate().navFor('intune_imaging_overview', 'x_intune_imaging'); } catch (e) { _n = ''; } _n;</g:evaluate><script>(function(){try{function U(a){window.__intuneNavAllowed=a;try{document.dispatchEvent(new CustomEvent("intune-nav-allowed"));}catch(eE){}var cur="";try{var pm=window.location.pathname.match(/([a-z0-9_]+).do/);if(pm){cur=pm[1];}}catch(pe){}if(cur){if(a.indexOf(cur)===-1){var ma=document.querySelector(".main-area")||document.querySelector(".page-body")||document.body;if(ma){while(ma.firstChild){ma.removeChild(ma.firstChild);}var D=document.createElement("div");D.style.cssText="max-width:480px;margin:80px auto;text-align:center;font-family:sans-serif";var H=document.createElement("div");H.textContent="Access Denied";H.style.cssText="font-size:22px;font-weight:800;color:var(--heading);margin-bottom:10px";var P=document.createElement("div");P.textContent="You do not have permission to view this page.";P.style.cssText="color:var(--text2);font-size:14px";D.appendChild(H);D.appendChild(P);ma.appendChild(D);}return;}}var Z=document.querySelectorAll("[data-page]");for(var i=0;i!==Z.length;i++){var p=Z[i].getAttribute("data-page");if(p){if(a.indexOf(p)===-1){Z[i].style.display="none";}}}var S=document.querySelectorAll(".sidebar-nav .sidebar-section");for(var s=0;s!==S.length;s++){var n=S[s].nextElementSibling,vis=false;while(n){if(n.className.indexOf("sidebar-section")>-1){break;}if(n.style.display!=="none"){vis=true;}n=n.nextElementSibling;}if(!vis){S[s].style.display="none";}}}var s="${jvar_intune_nav}";if(s){var run=function(){U(s==="none"?[]:s.split(","));};if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",run);}else{run();}return;}var g=new GlideAjax("IntuneAjaxProcessor");g.addParam("sysparm_name","getNavConfig");g.getXMLAnswer(function(ans){var a;try{a=JSON.parse(ans).allowed;}catch(e){return;}if(!a)return;U(a);});}catch(e){}})();</script>
+<div class="sidebar-footer">
+      <div class="avatar" id="sidebar-avatar">?</div>
+      <div class="avatar-info">
+        <div class="avatar-name" id="sidebar-username">Admin</div>
+        <div class="avatar-role" id="sidebar-role">Intune Admin</div>
+        <script>(function(){try{var av=document.getElementById("sidebar-avatar")||document.getElementById("avatarInitials");function P(d){if(!d)return;var n=document.getElementById("sidebar-username")||document.getElementById("avatarName");if(n&&d.name)n.textContent=d.name;var r=document.getElementById("sidebar-role");if(r&&d.role)r.textContent=d.role;if(!av)return;if(d.photo){var o=av.querySelector("img");if(o&&o.getAttribute("src")===d.photo)return;var im=document.createElement("img");im.className="sidebar-avatar-img";im.src=d.photo;im.alt="";im.onerror=function(){av.textContent=d.initial||"";};av.textContent="";av.appendChild(im);}else if(d.initial){av.textContent=d.initial;}}var c0=null;try{c0=JSON.parse(localStorage.getItem("intune_sidebar_user_$[gs.getUserID()]")||"null");}catch(eC){}P(c0);if(c0&&c0.ts&&1800000>Date.now()-c0.ts)return;var g=new GlideAjax("IntuneAjaxProcessor");g.addParam("sysparm_name","getSidebarUser");g.getXMLAnswer(function(a){var d;try{d=JSON.parse(a);}catch(e){return;}if(!d)return;try{localStorage.setItem("intune_sidebar_user_$[gs.getUserID()]",JSON.stringify({ts:Date.now(),name:d.name,initial:d.initial,role:d.role,photo:d.photo}));}catch(eLS){}P(d);});}catch(e){}})();</script>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <div class="nim-appbar"><a href="intune_mobile.do" class="nim-appback" id="nimAppBack"><span aria-hidden="true">&#8592;</span> Back to Deskside</a></div>
+    <main class="page-body">
+<!-- Nimbus: the tech code expiry banner (shared.client.js draws it; IntuneImagingMenu.tcBanner is empty unless the signed-in technician's own code ends soon) -->
+<g:evaluate var="jvar_nim_tc" object="false">var _tc = ''; try { _tc = IntuneImagingMenu.tcBanner(); } catch (e) { _tc = ''; } _tc;</g:evaluate><div id="nimTcBanner" data-tc="${jvar_nim_tc}"></div>
+<g:evaluate var="jvar_nimapi" object="false">
+        var nimApi = '';
+        try {
+          var nws = new GlideRecord('sys_ws_definition');
+          nws.addQuery('service_id', 'nimbus');
+          nws.setLimit(1);
+          nws.query();
+          if (nws.next()) nimApi = String(nws.getValue('base_uri')) + '/v1';
+        } catch (e) { nimApi = ''; }
+        nimApi;
+      </g:evaluate>
+      <script>window.NIM_DATA="${jvar_nim}";</script>
+      <div class="ov" id="ovRoot" data-api="${jvar_nimapi}">
+      <div class="ph">
+        <div class="ph-top">
+          <div class="ph-id">
+            <div class="ph-tile">&#9729;&#65039;</div>
+            <div class="ph-idtext"><div class="ph-eyebrow">Imaging</div><h1 class="ph-title">Imaging Overview</h1>
+              <div class="ph-sub" id="ovSub"></div></div>
+          </div>
+          <div class="ph-ctl"><span class="ov-live" id="ovLiveTag"><i></i><span id="ovLiveTx">Live</span></span><a class="btn btn-secondary" href="intune_imaging_jobs.do">All Jobs</a><a class="btn btn-secondary ov-hdimg" href="intune_imaging_bulk.do">&#128230; Bulk Imaging</a><a class="btn btn-primary ov-hdimg" href="intune_imaging_start.do">&#128187; Image a Device</a></div>
+        </div>
+      </div>
+      <div class="nim-wrap">
+        <div class="ov-main" id="ovMain">
+          <div id="ovNote" hidden="hidden"></div>
+          <div id="ovStatus" hidden="hidden"></div>
+          <nav class="ov-ribbon" id="ovRibbon" aria-label="Imaging counts"></nav>
+          <div id="ovLane"></div>
+          <div class="ov-cols">
+            <div class="ov-col">
+              <section class="card ov-c ov-o1" id="ovReady" hidden="hidden" aria-label="Get Ready to Image"></section>
+              <section class="card ov-c ov-o1" id="ovBoardCard" aria-label="Imaging Now">
+                <div class="ov-hd"><h2>Imaging Now</h2><span id="ovFilt"></span><span class="end"><a class="ov-labt" id="ovLab" role="switch" href="intune_imaging_overview.do?lab=1" aria-checked="false"><i></i>Count Lab Jobs</a></span></div>
+                <div class="ov-board" id="ovLive"></div>
+              </section>
+              <section class="card ov-c ov-o6" id="ovDoneCard" aria-label="Finished Today">
+                <div class="ov-hd"><h2>Finished Today</h2><span class="s" id="ovDoneCount"></span></div>
+                <div id="ovDone"></div>
+              </section>
+            </div>
+            <div class="ov-col" id="ovRail">
+              <section class="card ov-c ov-o2" id="ovApprCard" hidden="hidden" aria-label="Waiting for Approval">
+                <div class="ov-hd"><h2>Waiting for Approval</h2><span class="s tn" id="ovApprCount"></span></div>
+                <ul class="ov-rows" id="ovAppr"></ul>
+              </section>
+              <section class="card ov-c ov-net ov-o4" id="ovNetCard" hidden="hidden" aria-label="New Network Seen">
+                <div class="ov-hd"><h2>New Network Seen</h2><span class="s" id="ovNetSub"></span><span class="end"><button class="ov-tip" type="button" aria-label="How suggestions are made">?<span class="pop">Nimbus groups the addresses imaging jobs checked in from into networks. A network is suggested when it is in no site's subnets and enough devices with the company DNS suffix used it. Networks listed under Networks Never Suggested in Settings are left out.</span></button></span></div>
+                <div id="ovNet"></div>
+              </section>
+              <section class="card ov-c ov-o3" id="ovSchedCard" hidden="hidden" aria-label="Scheduled">
+                <div class="ov-hd"><h2>Scheduled</h2><span class="s" id="ovSchedCount"></span></div>
+                <div id="ovSched"></div>
+              </section>
+              <section class="card ov-c ov-tc ov-o5" id="my-tech-code" aria-label="My Tech Code">
+                <div class="ov-hd"><h2>My Tech Code</h2><span class="s">Yours alone. Type it on any device.</span><span class="end" id="ovTcState"></span></div>
+                <div id="ovTc"><div class="line"><div class="ov-sk w40"></div><div class="ov-sk h18"></div></div></div>
+                <div class="ov-pin" id="ovPin"></div>
+                <div class="exp" id="ovTcExp"></div>
+              </section>
+            </div>
+          </div>
+          <div class="ov-sticky"><a class="btn btn-primary" href="intune_imaging_start.do">&#128187; Image a Device</a></div>
+        </div>
+      </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+</j:if>
+<!-- /IntuneSync server-side page gate -->
+</body>
+</html>
+</j:jelly>

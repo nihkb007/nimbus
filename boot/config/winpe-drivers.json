@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Dell WinPE 11 driver pack A10",
+    "why": "Intel VMD and RST storage (Dell \"RAID On\"), Intel, Realtek and dock network adapters; drivers match by hardware, so they serve every maker",
+    "url": "https://downloads.dell.com/FOLDER14542934M/1/WinPE11.0-Drivers-A10-XCXDW.cab",
+    "sha256": "38863de5b8ac148c6c32622e643b98e3017fedba33910c48aa2f3cba2956cd21",
+    "include": [ "winpe\\x64\\network", "winpe\\x64\\storage" ]
+  },
+  {
+    "name": "Intel Ethernet 30.5",
+    "why": "Intel I219 (PRO1000) and I225/I226 (PRO2500), built into most business laptops, desktops and Thunderbolt docks",
+    "url": "https://downloadmirror.intel.com/868133/Wired_driver_30.5_x64.zip",
+    "sha256": "2d30bb07395324c5aeef34ce693cb031467919b324944a9340bb19abedcfdc4a",
+    "include": [ "PRO1000\\Winx64\\NDIS68", "PRO2500\\Winx64\\NDIS68" ]
+  }
+]

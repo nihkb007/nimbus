@@ -1,0 +1,9 @@
+{
+  "environment": "lab",
+  "apiBases": [
+    "https://10.0.2.2:8787/api/nimbus/v1",
+    "https://10.0.2.2:8791/api/nimbus/v1"
+  ],
+  "failoverSeconds": 60,
+  "trustCert": "nimbus-lab.cer"
+}

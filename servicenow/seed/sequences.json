@@ -1,0 +1,53 @@
+{
+  "_doc": "Lab task sequences for dev (u_intune_img_sequence and u_intune_img_sequence_version). Lab sequences only run for lab serials (NIMTEST*, NIMCONTRACT*). They are seeded Approved so the contract test and lab VMs can run; real sequences go through admin approval. current: the version the sequence points at.",
+  "records": [
+    {
+      "u_name": "Contract skeleton", "u_finish": "entra", "u_lab": "true", "u_active": "true",
+      "u_description": "The contract test's job (lab/tests/Test-NimbusContract.ps1): facts, a short wait, the LocalAdmin secret, log upload. Wipes nothing.",
+      "current": 1,
+      "versions": [
+        { "u_version": 1, "u_state": "approved", "u_windows_release": "", "u_notes": "Seeded by nim_push.js for the contract test (dev).",
+          "variables": {},
+          "steps": [
+            { "id": "s1", "type": "facts", "name": "Collect device facts", "params": {}, "continueOnError": false },
+            { "id": "s2", "type": "wait", "name": "Lab pause", "params": { "seconds": 2 }, "continueOnError": false },
+            { "id": "s3", "type": "secret-check", "name": "Fetch LocalAdmin default", "params": { "name": "localadmin" }, "continueOnError": false },
+            { "id": "s4", "type": "log-upload", "name": "Upload logs", "params": {}, "continueOnError": true }
+          ] }
+      ]
+    },
+    {
+      "u_name": "Lab Entra skeleton", "u_finish": "entra", "u_lab": "true", "u_active": "true",
+      "u_description": "Entra skeleton for NIMTEST VMs: wipe, Windows 11 24H2 (latest approved or testing build), drivers, first boot, ready gate. Needs a u_intune_img_windows_version row for 24H2 and Azure for the engine.",
+      "current": 1,
+      "versions": [
+        { "u_version": 1, "u_state": "approved", "u_windows_release": "24H2", "u_notes": "Seeded by nim_push.js from the lab mock's imaging sequence, without the lab-only script and branding (dev).",
+          "variables": { "OSDTimeZone": "Eastern Standard Time", "OSDUILanguage": "en-US", "OSDInputLocale": "0409:00000409",
+                         "NimbusRestartDelaySeconds": 3, "NimbusReadyCountdownSeconds": 10, "LabVirtual": "yes" },
+          "steps": [
+            { "id": "s1", "type": "facts", "name": "Collect device facts", "params": {}, "continueOnError": false },
+            { "id": "s2", "type": "partition", "name": "Partition the disk", "params": {}, "continueOnError": false },
+            { "id": "s3", "type": "windows-apply", "name": "Apply Windows", "params": {}, "continueOnError": false },
+            { "id": "s3a", "type": "appx-remove", "name": "Remove built-in apps", "continueOnError": false,
+              "params": { "packages": ["Microsoft.BingNews", "Microsoft.BingWeather", "Microsoft.GamingApp", "Microsoft.Xbox*", "Microsoft.MicrosoftSolitaireCollection", "Microsoft.ZuneMusic", "Microsoft.GetHelp", "Clipchamp.Clipchamp"] } },
+            { "id": "s4", "type": "drivers", "name": "Add drivers", "params": {}, "continueOnError": false },
+            { "id": "s4a", "type": "bios-settings", "name": "BIOS settings", "continueOnError": false,
+              "when": [{ "var": "Vendor", "in": ["lenovo", "dell"] }, { "var": "LabVirtual", "exists": false }],
+              "params": { "lenovo": { "loadDefaults": true, "settings": { "SecureBoot": "Enable" }, "passwordSecret": "bios-lenovo" } } },
+            { "id": "s5", "type": "unattend", "name": "Name and language", "continueOnError": false,
+              "params": { "language": "{{OSDUILanguage}}", "inputLocale": "{{OSDInputLocale}}", "timeZone": "{{OSDTimeZone}}" } },
+            { "id": "s5a", "type": "registry", "name": "Company settings", "title": "Applying company settings", "continueOnError": false,
+              "params": { "values": [ { "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent", "name": "DisableWindowsConsumerFeatures", "type": "DWord", "value": 1 } ] } },
+            { "id": "s6", "type": "stage-firstboot", "name": "Stage first boot", "params": {}, "continueOnError": false },
+            { "id": "s7", "type": "restart", "name": "Restart into Windows", "params": {}, "continueOnError": false },
+            { "id": "s7a", "type": "drivers", "phase": "firstboot", "name": "Install staged drivers", "rail": 3, "params": {}, "continueOnError": false },
+            { "id": "s7b", "type": "restart", "phase": "firstboot", "name": "Restart to finish drivers", "title": "Restarting to finish the drivers", "detail": "Setup continues by itself after the restart", "weight": 4, "rail": 3, "params": {}, "continueOnError": false },
+            { "id": "s8", "type": "local-admin", "phase": "firstboot", "name": "Set the local admin", "params": { "account": "LocalAdmin", "secret": "localadmin" }, "continueOnError": false },
+            { "id": "s10", "type": "sign-in-screen", "phase": "firstboot", "name": "Blank sign-in screen", "params": { "hideLastUser": true }, "continueOnError": false },
+            { "id": "s11", "type": "gate", "phase": "firstboot", "name": "Ready gate", "params": {}, "continueOnError": false },
+            { "id": "s12", "type": "log-upload", "phase": "firstboot", "name": "Upload logs", "params": {}, "continueOnError": true }
+          ] }
+      ]
+    }
+  ]
+}

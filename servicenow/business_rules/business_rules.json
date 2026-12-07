@@ -1,0 +1,20 @@
+{
+  "_doc": "Business rules (sys_script); the script is the file named. nim_push upserts them by name and table, and the add-on update set carries them.",
+  "records": [
+    { "name": "Nimbus: approved versions are frozen", "collection": "u_intune_img_sequence_version", "when": "before", "order": 100,
+      "action_insert": false, "action_update": true, "action_delete": false, "file": "frozenVersions.js",
+      "description": "Nimbus: once a task sequence version is approved (or retired), its steps, variables, ready check, Windows and engine pins can no longer change, and it can only move to Retired. Change a sequence by making a new version, which needs admin approval." },
+    { "name": "Nimbus: admins approve versions", "collection": "u_intune_img_sequence_version", "when": "before", "order": 90,
+      "action_insert": true, "action_update": true, "action_delete": false, "file": "roleLimits.js",
+      "description": "Nimbus: a new task sequence version starts as Draft; anyone but a Nimbus Admin may only submit a Draft for approval (or take it back) and change it only while it is Draft. Approving and retiring need x_intune_imaging_admin." },
+    { "name": "Nimbus: admins approve Windows versions", "collection": "u_intune_img_windows_version", "when": "before", "order": 90,
+      "action_insert": true, "action_update": true, "action_delete": false, "file": "roleLimits.js",
+      "description": "Nimbus: anyone but a Nimbus Admin keeps Windows versions in New or Testing and cannot change an approved or retired one. Approving and retiring need x_intune_imaging_admin." },
+    { "name": "Nimbus: admins set boot media state", "collection": "u_intune_img_media", "when": "before", "order": 90,
+      "action_insert": true, "action_update": true, "action_delete": false, "file": "roleLimits.js",
+      "description": "Nimbus: anyone but a Nimbus Admin adds media as Available, never changes a media state and never edits the Current row. Needs x_intune_imaging_admin." },
+    { "name": "Nimbus: tech code rows stay hidden", "collection": "u_intune_img_access", "when": "before", "order": 100,
+      "action_insert": false, "action_update": false, "action_delete": false, "action_query": true, "file": "codeRowsHidden.js",
+      "description": "Nimbus: personal and vendor tech code rows (kind techcode or vendor) never show in a list, a form, an export or the Table API, for anyone. Nimbus server code reads them with setWorkflow(false)." }
+  ]
+}

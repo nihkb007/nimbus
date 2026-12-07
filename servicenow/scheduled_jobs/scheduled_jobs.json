@@ -1,0 +1,17 @@
+{
+  "_doc": "Scheduled script executions (sysauto_script); the script is the file named. nim_push upserts them by name. minutes: runs every n minutes; daily: runs once a day at that time (instance time zone).",
+  "records": [
+    {
+      "name": "Nimbus: status check",
+      "minutes": 5,
+      "file": "statusCheck.js",
+      "description": "Imaging > Status: reads Nimbus Server, records a check-in sample and logs every change of state."
+    },
+    {
+      "name": "Nimbus: Windows catalog check",
+      "daily": "11:00:00",
+      "file": "windowsCatalog.js",
+      "description": "Reads Microsoft's Windows catalog and adds new builds as New. 11:00 UTC is about 6 AM in Headquarters."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "_doc": "The Nimbus add-on update set (tools/nim_build_updateset.js). Bump version whenever the records change, so every import has its own name.",
+  "name": "Nimbus (IntuneSync Imaging)",
+  "version": "2026.12.08.1"
+}

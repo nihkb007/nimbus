@@ -1,0 +1,50 @@
+# Secrets: never commit
+.env
+*.env
+*.pfx
+*.p12
+*.pvk
+*.key
+*.snk
+secrets/
+
+# Legacy tooling folder (may contain plain-text passwords)
+legacy/
+
+# Build output and large media
+*.iso
+*.wim
+*.esd
+*.vhd
+*.vhdx
+*.avhdx
+# Root only: boot/build/ holds the build script
+/out/
+/build/
+/dist/
+# Built update sets, manifests and dev snapshots (servicenow/tools/nim_build_updateset.js)
+servicenow/dist/
+node_modules/
+*.vdi
+*.pass
+
+# Logs
+*.log
+
+# OS and editor
+Thumbs.db
+desktop.ini
+.vs/
+.vscode/
+
+# Nimbus Server compiler output (server\Build-NimbusServer.ps1 writes the program to <root>\Build\server)
+server/app/obj/
+server/app/bin/
+
+# Private working notes and signing material stay out of this repo
+CLAUDE.md
+docs/HANDOFF.md
+Sign/
+*.cer
+*.p7b
+server/kit/

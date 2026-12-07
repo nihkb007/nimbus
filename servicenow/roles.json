@@ -1,0 +1,11 @@
+{
+  "roles": [
+    { "name": "x_intune_imaging", "description": "Nimbus Technician: request and start imaging jobs, assign serials, claim walk-up devices, retry or skip failed steps (architecture 4a)." },
+    { "name": "x_intune_imaging_builder", "description": "Nimbus Sequence Builder: create and edit task sequences, draft sequence versions, variables, Windows versions, driver pack and media details; moves Windows versions between New and Testing and submits versions for approval (architecture 4a)." },
+    { "name": "x_intune_imaging_admin", "description": "Nimbus Admin: approves and retires sequence and Windows versions; boot media state, settings, credentials, access and sites; approves bulk jobs. Contains Nimbus Technician and Nimbus Sequence Builder." }
+  ],
+  "contains": [
+    { "role": "x_intune_imaging_admin", "contains": "x_intune_imaging" },
+    { "role": "x_intune_imaging_admin", "contains": "x_intune_imaging_builder" }
+  ]
+}

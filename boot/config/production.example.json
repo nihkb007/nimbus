@@ -1,0 +1,4 @@
+{
+  "environment": "production",
+  "apiBase": "https://<instance>.service-now.com/api/<namespace>/nimbus/v1"
+}

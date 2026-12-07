@@ -1,0 +1,103 @@
+<!--@meta title="Imaging Status" role="x_intune_imaging_admin"-->
+<!--@css-->
+.st-verdict{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:16px 20px;border:1px solid var(--border);border-radius:12px;background:var(--card);margin-bottom:16px}
+.st-verdict.bad{border-color:var(--fg-red);box-shadow:inset 4px 0 0 var(--fg-red)}
+.st-verdict.warn{border-color:var(--fg-amber);box-shadow:inset 4px 0 0 var(--fg-amber)}
+.st-verdict.ok{border-color:var(--fg-green);box-shadow:inset 4px 0 0 var(--fg-green)}
+.st-orb{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;flex:none;color:var(--card)}
+.st-verdict.bad .st-orb{background:var(--fg-red)}
+.st-verdict.warn .st-orb{background:var(--fg-amber)}
+.st-verdict.ok .st-orb{background:var(--fg-green)}
+.st-vtxt{flex:1 1 320px;min-width:0}
+.st-vtxt b{display:block;font-size:19px;color:var(--heading);line-height:1.25}
+.st-vtxt p{margin:3px 0 0;font-size:13.5px;color:var(--text);line-height:1.5}
+.st-stamp{font-size:12px;color:var(--text2);text-align:right;line-height:1.5}
+.st-h{font-size:15px;font-weight:700;color:var(--heading);margin:4px 0 10px}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:14px}
+.st-svc{display:flex;flex-direction:column;gap:6px;padding:13px 14px;border:1px solid var(--border);border-radius:10px;background:var(--card);min-width:0}
+.st-svc.bad{border-color:var(--fg-red);box-shadow:inset 3px 0 0 var(--fg-red)}
+.st-svc.warn{border-color:var(--fg-amber);box-shadow:inset 3px 0 0 var(--fg-amber)}
+.st-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.st-top b{font-size:13.5px;color:var(--heading)}
+.st-val{font-size:15px;font-weight:700;color:var(--heading);overflow-wrap:anywhere}
+.st-det{font-size:12.5px;color:var(--text2);line-height:1.45;overflow-wrap:anywhere}
+.st-svc.bad .st-det{color:var(--fg-red)}
+.st-svc.warn .st-det{color:var(--text)}
+.st-up{padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--card);margin-bottom:16px}
+.st-avail{padding:14px 16px 6px;border:1px solid var(--border);border-radius:10px;background:var(--card);margin-bottom:16px;container-type:inline-size;min-width:0}
+.st-avail .st-uptop{margin-bottom:4px}
+.st-al{display:grid;grid-template-columns:10px minmax(140px,1fr) 84px minmax(170px,auto) minmax(150px,auto);gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--border);font-size:13px}
+.st-al b{color:var(--heading);font-weight:600}
+.st-al.all b{font-weight:800}
+.st-al .badge{justify-self:start}
+.st-ap{font-weight:700;color:var(--heading);font-variant-numeric:tabular-nums;white-space:nowrap}
+.st-as{color:var(--text2);font-size:12.5px;text-align:right;white-space:nowrap}
+.st-upl{font-size:12.5px;font-weight:700;color:var(--fg-green);font-variant-numeric:tabular-nums}
+.st-upl.w{color:var(--fg-amber)}
+.st-upl.r{color:var(--fg-red)}
+@container (max-width:680px){.st-al{grid-template-columns:10px minmax(0,1fr) auto}.st-al .st-ap,.st-al .st-as{grid-column:2/-1;text-align:left;white-space:normal}}
+.st-uptop{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:10px}
+.st-uptop b{color:var(--heading);font-size:13.5px}
+.st-bars{display:grid;grid-template-columns:repeat(96,minmax(0,1fr));gap:2px;height:32px;align-items:end}
+.st-bars i{display:block;height:100%;border-radius:2px;background:var(--fg-green)}
+.st-bars i.w{background:var(--fg-amber);height:70%}
+.st-bars i.r{background:var(--fg-red);height:45%}
+.st-bars i.n{background:var(--border);height:28%}
+.st-axis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text2);margin-top:6px;font-variant-numeric:tabular-nums}
+.st-cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1100px){.st-cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.st-stamp{text-align:left;width:100%}
+  .st-ver thead{display:none}
+  .st-ver tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 14px;border-bottom:1px solid var(--border)}
+  .st-ver tbody tr:last-child{border-bottom:0}
+  .st-ver td{display:block;padding:0;border:0}
+  .st-ver td:first-child{grid-column:1;grid-row:1}
+  .st-ver td:last-child{grid-column:2;grid-row:1}
+  .st-ver td.mono{grid-column:1/-1}
+  .st-ver td.mono::before{content:attr(data-l);display:inline-block;min-width:64px;font:12px 'Segoe UI',sans-serif;color:var(--text2)}}
+.st-ver td{vertical-align:top}
+.st-ver .mono{font-family:Consolas,'Cascadia Mono',monospace;font-size:12.5px;color:var(--heading);white-space:nowrap;font-variant-numeric:tabular-nums}
+.st-ver .s{display:block;font-size:12px;color:var(--text2);margin-top:2px}
+.st-item{display:flex;gap:12px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--border)}
+.st-item:last-child{border-bottom:none}
+.st-dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--blue)}
+.st-dot.bad{background:var(--fg-red)}
+.st-dot.warn{background:var(--fg-amber)}
+.st-dot.ok{background:var(--fg-green)}
+.st-itxt{flex:1 1 auto;min-width:0}
+.st-itxt b{display:block;color:var(--heading);font-size:13.5px}
+.st-itxt span{font-size:12.5px;color:var(--text2)}
+.st-log{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;padding:9px 16px;border-bottom:1px solid var(--border);font-size:12.5px;line-height:1.45}
+.st-log:last-child{border-bottom:none}
+.st-log time{color:var(--text2);font-variant-numeric:tabular-nums}
+.st-log .bad{color:var(--fg-red)}
+.st-log .warn{color:var(--text)}
+.st-log .ok{color:var(--fg-green)}
+<!--@eval-->
+<g:evaluate var="jvar_nim" object="false">
+  var d = { api: '' };
+  try {
+    var ws = new GlideRecord('sys_ws_definition');
+    ws.addQuery('service_id', 'nimbus');
+    ws.setLimit(1);
+    ws.query();
+    if (ws.next()) d.api = String(ws.getValue('base_uri')) + '/v1';
+  } catch (e) { d.api = ''; }
+  encodeURIComponent(JSON.stringify(d));
+</g:evaluate>
+<!--@body-->
+      <div class="ph">
+        <div class="ph-top">
+          <div class="ph-id">
+            <div class="ph-tile">&#128200;</div>
+            <div class="ph-idtext"><div class="ph-eyebrow">Imaging</div><h1 class="ph-title">Status</h1>
+              <div class="ph-sub">Everything imaging depends on: online, up to date, and what is waiting. Checked every 5 minutes, and whenever this page opens.</div></div>
+          </div>
+          <div class="ph-ctl"><button class="ph-btn" type="button" id="stCheck">&#8635; Check Now</button></div>
+        </div>
+      </div>
+      <script>window.NIM_DATA="${jvar_nim}";</script>
+      <div class="nim-wrap">
+        <div id="stNote"></div>
+        <div id="stBody"><div class="nim-empty">Checking everything...</div></div>
+      </div>

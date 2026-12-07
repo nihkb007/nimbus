@@ -1,0 +1,142 @@
+<!--@meta title="USB and Boot Media" role="x_intune_imaging"-->
+<!--@css-->
+.bm-sign{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--border)}
+.bm-sign:last-child{border-bottom:none}
+.bm-sign .nim-small{margin:0}
+.bm-hash{font-family:Consolas,'Cascadia Mono',monospace;font-size:11.5px;color:var(--text2);overflow-wrap:anywhere}
+.bm-row{padding:14px 20px;border-bottom:1px solid var(--border)}
+.bm-row:last-child{border-bottom:none}
+.bm-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.bm-title{font-size:14px;font-weight:700;color:var(--heading)}
+.bm-acts{display:flex;gap:8px;flex-wrap:wrap}
+.bm-checks{margin-top:14px;width:100%}
+.bm-checks td{vertical-align:top;font-size:12.5px}
+.bm-logd{margin-top:12px}
+.bm-logd summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--heading)}
+.bm-log{max-height:320px;overflow:auto;margin:8px 0 0;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);font-family:Consolas,'Cascadia Mono',monospace;font-size:11.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.bm-steps{margin:0;padding-left:18px;font-size:13px;line-height:1.7;color:var(--text)}
+.bm-hero .card-body{padding:20px 22px}
+.bm-hero-top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bm-hero-ic{font-size:30px;line-height:1}
+.bm-hero-txt{flex:1 1 280px;min-width:0}
+.bm-hero-t{font-size:18px;font-weight:700;color:var(--heading);margin-bottom:2px}
+.bm-dls{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:18px 0 16px}
+.bm-dl{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface2)}
+.bm-dl b{display:block;color:var(--heading);font-size:14px}
+.bm-dl span{display:block;font-size:12.5px;color:var(--text2);margin-top:2px;line-height:1.45}
+.bm-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:20px 0 16px;border-bottom:1px solid var(--border)}
+.bm-tabs .bm-tab{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;box-shadow:none;color:var(--text);padding:11px 14px 9px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;min-height:0}
+.bm-tabs .bm-tab:hover{color:var(--heading)}
+.bm-tabs .bm-tab.on{color:var(--heading);border-bottom-color:var(--blue)}
+.bm-tabs .bm-tab:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.bm-n{display:inline-block;min-width:18px;padding:0 6px;margin-left:4px;border-radius:9px;background:var(--surface2);border:1px solid var(--border);font-size:11.5px;line-height:17px;color:var(--text2);text-align:center}
+.bm-fail{margin-top:8px;padding:8px 10px;border-left:3px solid var(--fg-red);border-radius:4px;background:var(--surface2);font-size:12.5px;line-height:1.5;color:var(--text);overflow-wrap:anywhere}
+.bm-one{max-width:960px}
+/* Nimbus Server tab: one card per server (header with actions, four status tiles, release notes beside health), then
+   the build settings. Sized by its own width (container queries), so it works beside the sidebar and on a phone. */
+.sv-wrap{container-type:inline-size}
+#bmDiag:empty{display:none}
+.sv-card{overflow:hidden}
+.sv-hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 16px;align-items:start;padding:18px 20px}
+.sv-ico{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--info-bg);color:var(--info-fg)}
+.sv-id{min-width:0}
+.sv-eyebrow{font:700 11px/1.2 Bahnschrift,'Segoe UI',sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:var(--text2)}
+.sv-name{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 4px;font:700 22px/1.2 Bahnschrift,'Segoe UI',sans-serif;color:var(--heading);overflow-wrap:anywhere}
+.sv-pill{display:inline-flex;align-items:center;padding:1px 10px;border-radius:999px;font:700 12px/20px Bahnschrift,'Segoe UI',sans-serif;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap}
+.sv-pill.ok{background:var(--ok-bg);color:var(--ok-fg)}
+.sv-pill.bad{background:var(--err-bg);color:var(--err-fg)}
+.sv-meta{display:flex;flex-wrap:wrap;gap:2px 0;font-size:13px;color:var(--text2);font-variant-numeric:tabular-nums}
+.sv-meta span+span::before{content:'';display:inline-block;width:4px;height:4px;margin:0 10px;border-radius:50%;background:var(--text2);vertical-align:middle;opacity:.7}
+.sv-sum{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:13px;line-height:1.5;color:var(--text)}
+.sv-sum svg{flex:none;margin-top:1px}
+.sv-sum.ok svg{color:var(--fg-green)}
+.sv-sum.warn svg{color:var(--fg-amber)}
+.sv-sum.bad svg{color:var(--fg-red)}
+.sv-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.sv-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0 20px 20px}
+.sv-tile{display:flex;flex-direction:column;min-width:0;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface2)}
+.sv-tile.t-warn{border-left:3px solid var(--fg-amber);padding-left:14px}
+.sv-tile.t-bad{border-left:3px solid var(--fg-red);padding-left:14px}
+.sv-th{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:26px}
+.sv-ti{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--info-bg);color:var(--info-fg)}
+.sv-tl{flex:1 1 auto;min-width:0;margin:0;font:700 11.5px/1.2 Bahnschrift,'Segoe UI',sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--text2)}
+.sv-chip{flex:none;display:inline-flex;align-items:center;padding:0 8px;border-radius:999px;font:700 11px/19px Bahnschrift,'Segoe UI',sans-serif;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+.sv-chip.ok{background:var(--ok-bg);color:var(--ok-fg);border-color:transparent}
+.sv-chip.warn{background:var(--warn-bg);color:var(--warn-fg);border-color:transparent}
+.sv-chip.bad{background:var(--err-bg);color:var(--err-fg);border-color:transparent}
+.sv-chip.info{background:var(--info-bg);color:var(--info-fg);border-color:transparent}
+.sv-tv{margin-top:12px;font:700 22px/1.25 Bahnschrift,'Segoe UI',sans-serif;color:var(--heading);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sv-tc{margin-top:2px;font-size:12.5px;line-height:1.45;color:var(--text2)}
+.sv-tk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border);font-size:12.5px;line-height:1.45}
+.sv-tk dt{color:var(--text2);white-space:nowrap}
+.sv-tk dd{margin:0;color:var(--text);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.sv-tn{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:var(--text2)}
+.sv-tn.warn{color:var(--fg-amber)}
+.sv-tn.bad{color:var(--fg-red)}
+.sv-tn.info{color:var(--info-fg)}
+.sv-low{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);border-top:1px solid var(--border)}
+.sv-sec{min-width:0;padding:16px 20px 18px}
+.sv-side{border-left:1px solid var(--border)}
+.sv-sh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sv-sh h3{margin:0;font:700 14px/1.2 Bahnschrift,'Segoe UI',sans-serif;letter-spacing:.3px;color:var(--heading)}
+.sv-shi{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--info-bg);color:var(--info-fg)}
+.sv-shs{font-size:12.5px;color:var(--text2)}
+.sv-notes{max-height:300px;overflow:auto;padding:2px 10px 2px 0;overscroll-behavior:contain}
+.sv-notes:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.sv-rel{padding:14px 0;border-bottom:1px solid var(--border)}
+.sv-rel:first-child{padding-top:0}
+.sv-rel:last-child{border-bottom:0;padding-bottom:0}
+.sv-rv{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font:700 14px/1.3 Bahnschrift,'Segoe UI',sans-serif;color:var(--heading);font-variant-numeric:tabular-nums}
+.sv-rd{font:400 12.5px/1.3 'Segoe UI',sans-serif;color:var(--text2)}
+.sv-rt{margin:6px 0 0;font-size:13px;font-weight:600;line-height:1.5;color:var(--text)}
+.sv-rp{margin:6px 0 0;font-size:13px;line-height:1.55;color:var(--text)}
+.sv-rel ul{margin:6px 0 0;padding-left:20px;font-size:13px;line-height:1.6;color:var(--text)}
+.sv-rel li{margin:3px 0}
+.sv-hc{list-style:none;margin:0;padding:0}
+.sv-hc li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;line-height:1.45;color:var(--text);overflow-wrap:anywhere}
+.sv-hc li:first-child{padding-top:2px}
+.sv-hc li:last-child{border-bottom:0}
+.sv-hc svg{margin-top:1px}
+.sv-hc .ok svg{color:var(--fg-green)}
+.sv-hc .warn svg{color:var(--fg-amber)}
+.sv-hc .bad svg{color:var(--fg-red)}
+.sv-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:0;background:var(--border)}
+.sv-f{min-width:0;padding:14px 20px 16px;background:var(--card)}
+.sv-f dt{font:700 11px/1.2 Bahnschrift,'Segoe UI',sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--text2)}
+.sv-f dd{margin:6px 0 0}
+.sv-f dd b{display:block;font-size:14px;font-weight:600;color:var(--heading);overflow-wrap:anywhere}
+.sv-f dd b.nim-mono{font-size:12.5px;font-weight:400}
+.sv-f dd b.sv-good{color:var(--fg-green)}
+.sv-f dd b.sv-badv{color:var(--fg-red)}
+.sv-f dd span{display:block;margin-top:4px;font-size:12px;line-height:1.45;color:var(--text2)}
+@container (max-width:1180px){.sv-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.sv-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:860px){.sv-low{grid-template-columns:minmax(0,1fr)}.sv-side{border-left:0;border-top:1px solid var(--border)}}
+@container (max-width:620px){.sv-hero{grid-template-columns:minmax(0,1fr);padding:16px 14px}.sv-ico{display:none}.sv-acts{justify-content:flex-start}.sv-tiles{grid-template-columns:minmax(0,1fr);padding:0 14px 14px}.sv-sec{padding:14px}.sv-facts{grid-template-columns:minmax(0,1fr)}.sv-f{padding:12px 14px}.sv-name{font-size:20px}}
+<!--@eval-->
+<g:evaluate var="jvar_nim" object="false">
+  var d = { api: '' };
+  try {
+    var ws = new GlideRecord('sys_ws_definition');
+    ws.addQuery('service_id', 'nimbus');
+    ws.setLimit(1);
+    ws.query();
+    if (ws.next()) d.api = String(ws.getValue('base_uri')) + '/v1';
+  } catch (e) { d.api = ''; }
+  encodeURIComponent(JSON.stringify(d));
+</g:evaluate>
+<!--@body-->
+      <div class="ph">
+        <div class="ph-top">
+          <div class="ph-id">
+            <div class="ph-tile">&#128191;</div>
+            <div class="ph-idtext"><div class="ph-eyebrow">Imaging</div><h1 class="ph-title">USB and Boot Media</h1>
+              <div class="ph-sub">The Nimbus USB stick technicians boot devices from, built by Nimbus Server. It holds no passwords.</div></div>
+          </div>
+          <div class="ph-ctl"><button class="ph-btn" type="button" id="bmReload">&#8635; Refresh</button><span id="bmAdminCtl"></span></div>
+        </div>
+      </div>
+      <script>window.NIM_DATA="${jvar_nim}";</script>
+      <div class="nim-wrap">
+        <div id="bmNote"></div>
+        <div id="bmBody"><div class="nim-empty">Loading boot media...</div></div>
+      </div>

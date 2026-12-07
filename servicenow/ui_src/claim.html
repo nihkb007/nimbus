@@ -1,0 +1,154 @@
+<!--@meta title="Claim a Device" role="x_intune_imaging"-->
+<!--@css-->
+.nim-codebox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nim-codebox .nim-in{max-width:220px;font-family:Consolas,'Cascadia Mono',monospace;font-size:16px;letter-spacing:2px;text-transform:uppercase}
+.nim-done{padding:22px 20px}
+.nim-done h2{margin:0 0 6px;font-size:18px;color:var(--heading)}
+<!--@eval-->
+<g:evaluate var="jvar_nim" object="false">
+  var d = { api: '', code: '', codeShown: '', device: null, sequences: [], sites: [], inUse: {}, error: '' };
+  try {
+    var U = IntuneImagingUtil, N = IntuneImagingNaming;
+    var ws = new GlideRecord('sys_ws_definition');
+    ws.addQuery('service_id', 'nimbus');
+    ws.setLimit(1);
+    ws.query();
+    if (ws.next()) d.api = String(ws.getValue('base_uri')) + '/v1';
+    var code = U.normalizeCode(RP.getParameterValue('code'));
+    var lab = false;
+    if (code) {
+      d.codeShown = code.length === 6 ? code.substring(0, 3) + '-' + code.substring(3) : code.substring(0, 12);
+      if (U.isClaimCode(code)) {
+        var c = new GlideRecord(U.TABLES.claim);
+        c.addQuery('u_code_hash', U.codeHash(code, U.pepper()));
+        c.addQuery('u_state', 'open');
+        c.orderByDesc('sys_created_on');
+        c.setLimit(1);
+        c.query();
+        var cs = new GlideRecordSecure(U.TABLES.claim);
+        if (c.next()) {
+          if (new GlideDateTime(c.getValue('u_expires')).compareTo(new GlideDateTime()) === 1) {
+            if (cs.get(c.getUniqueValue())) {
+              var f = U.parseJson(cs.getValue('u_facts'), {});
+              var serial = String(cs.getValue('u_serial'));
+              lab = N.isLabSerial(serial);
+              var ip = (f.network ? f.network.ip : '') || '';
+              var net = N.siteForIp(ip);
+              var letter = N.chassisLetter(f.chassisTypes);
+              d.code = code;
+              d.device = { serial: serial, lab: lab, manufacturer: f.manufacturer || '', model: f.model || '', ip: ip,
+                mode: f.mode || '', created: String(cs.getValue('sys_created_on')), expires: String(cs.getValue('u_expires')),
+                letter: letter, tail: N.cleanSerial(serial).slice(-10), netSite: net ? net.code : '', netFrom: net ? net.from : '',
+                ciName: '', ciOwner: '', ciOwnerId: '', ciOwnerLoc: '' };
+              var ci = new GlideRecordSecure('cmdb_ci_computer');
+              ci.addQuery('serial_number', serial);
+              ci.setLimit(1);
+              ci.query();
+              if (ci.next()) {
+                d.device.ciName = String(ci.getValue('name') || '');
+                if (ci.getValue('assigned_to')) {
+                  d.device.ciOwnerId = String(ci.getValue('assigned_to'));
+                  d.device.ciOwner = String(ci.assigned_to.getDisplayValue() || '');
+                  d.device.ciOwnerLoc = String(ci.assigned_to.location || '');
+                }
+              }
+            } else { d.error = 'denied'; }
+          } else { d.error = 'expired'; }
+        } else { d.error = 'unknown'; }
+      } else { d.error = 'format'; }
+    }
+    var sq = new GlideRecordSecure(U.TABLES.sequence);
+    sq.addQuery('u_active', true);
+    sq.orderBy('u_name');
+    sq.query();
+    while (sq.next()) {
+      var isLabSeq = String(sq.getValue('u_lab')) === '1' || String(sq.getValue('u_lab')) === 'true';
+      if (isLabSeq) { if (!lab) continue; }
+      if (String(sq.u_current_version.u_state) !== 'approved') continue;
+      d.sequences.push({ id: sq.getUniqueValue(), name: String(sq.getValue('u_name')), lab: isLabSeq,
+        finish: String(sq.getValue('u_finish') || 'entra'), version: String(sq.u_current_version.u_version || '') });
+    }
+    var st = new GlideRecordSecure(U.TABLES.site);
+    st.addQuery('u_active', true);
+    st.orderBy('u_code');
+    st.query();
+    while (st.next()) {
+      d.sites.push({ code: String(st.getValue('u_code')).toUpperCase(), name: String(st.getValue('u_name') || ''), loc: String(st.getValue('u_location') || '') });
+    }
+    if (d.device) {
+      var codes = [];
+      for (var k = 0; k !== d.sites.length; k++) codes.push(d.sites[k].code);
+      if (lab) codes.push('LAB');
+      for (var i = 0; i !== codes.length; i++) {
+        var used = N.nameInUse(N.buildName(codes[i], d.device.letter, d.device.serial), d.device.serial);
+        if (used) d.inUse[codes[i]] = String(used);
+      }
+    }
+  } catch (e) { d.error = d.error || 'server'; }
+  encodeURIComponent(JSON.stringify(d));
+</g:evaluate>
+<!--@body-->
+      <script>(function () { var m = /code=([A-Za-z0-9-]+)/.exec(location.search); location.replace('intune_imaging_start.do' + (m ? '?code=' + m[1] : '')); })();</script>
+      <div class="ph">
+        <div class="ph-top">
+          <div class="ph-id">
+            <div class="ph-tile">&#128273;</div>
+            <div class="ph-idtext"><div class="ph-eyebrow">Imaging</div><h1 class="ph-title">Claim a Device</h1>
+              <div class="ph-sub">For a device showing a Nimbus code. Scan the QR on its screen with your phone, or type the code here.</div></div>
+          </div>
+          <div class="ph-ctl"><a class="ph-btn" href="intune_imaging_jobs.do">&#128203; Jobs</a></div>
+        </div>
+      </div>
+      <script>window.NIM_DATA="${jvar_nim}";</script>
+      <div class="nim-narrow">
+        <div class="card" id="nimClaimCard">
+          <div class="card-body">
+            <div class="nim-f" id="claimCodeRow">
+              <label class="nim-lbl" for="claimCode">Code on the Device Screen</label>
+              <div class="nim-codebox">
+                <input id="claimCode" class="nim-in" type="text" maxlength="7" autocomplete="off" spellcheck="false" placeholder="6-character code"/>
+                <button class="btn btn-secondary" type="button" id="claimFind">Find Device</button>
+              </div>
+            </div>
+            <div id="claimNote"></div>
+            <div id="claimForm" style="display:none">
+              <div class="nim-dev" id="claimDevice"></div>
+              <div class="nim-f">
+                <label class="nim-lbl" for="claimTicket">Ticket</label>
+                <input id="claimTicket" class="nim-in" type="text" maxlength="40" autocomplete="off" placeholder="Ticket number (optional)"/>
+                <p class="nim-hint">The ticket this rebuild is for. It goes on the job and its timeline.</p>
+              </div>
+              <div class="nim-f">
+                <label class="nim-lbl" for="claimSeq">Task Sequence</label>
+                <select id="claimSeq" class="nim-in"></select>
+                <div id="claimSeqNote"></div>
+              </div>
+              <div class="nim-two">
+                <div class="nim-f">
+                  <label class="nim-lbl" for="claimOwnerMode">Who Gets It</label>
+                  <select id="claimOwnerMode" class="nim-in"></select>
+                  <div id="claimOwnerPick" style="display:none">
+                    <input id="claimOwnerSearch" class="nim-in" type="text" autocomplete="off" placeholder="Search by name, user ID or email" style="margin-top:6px"/>
+                    <div id="claimOwnerList"></div>
+                  </div>
+                  <div id="claimOwnerChosen"></div>
+                </div>
+                <div class="nim-f">
+                  <label class="nim-lbl" for="claimSite">Name</label>
+                  <div class="nim-name"><select id="claimSite" class="nim-in"></select><span class="nim-suffix" id="claimSuffix"></span></div>
+                  <p class="nim-hint" id="claimNameHint"></p>
+                </div>
+              </div>
+              <div class="nim-f">
+                <span class="nim-lbl">Apps From IntuneSync</span>
+                <div class="nim-empty">Picking apps here is not wired to IntuneSync's app catalog yet. When the rebuilt device shows up, IntuneSync deploys its apps the normal way.</div>
+              </div>
+              <div class="nim-okline">No approval needed: you are claiming a device in front of you.</div>
+            </div>
+          </div>
+          <div class="nim-foot" id="claimFoot" style="display:none">
+            <button class="btn btn-secondary" type="button" id="claimCancel">Cancel</button>
+            <button class="btn btn-primary" type="button" id="claimStart">Start Imaging</button>
+          </div>
+        </div>
+      </div>

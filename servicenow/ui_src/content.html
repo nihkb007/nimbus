@@ -1,0 +1,106 @@
+<!--@meta title="Content Library" role="x_intune_imaging_builder"-->
+<!--@css-->
+.cl-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--border)}
+.cl-tabs .btn{border-radius:20px}
+.cl-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:16px 20px;border-bottom:1px solid var(--border);background:var(--surface2)}
+.cl-form .nim-f{margin:0}
+.cl-form .wide{grid-column:1/-1}
+.cl-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cl-hash{font-family:Consolas,'Cascadia Mono',monospace;font-size:11.5px;color:var(--text2);overflow-wrap:anywhere}
+.cl-img{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;padding:8px 0;border-top:1px solid var(--border)}
+.cl-img .btn{margin-left:auto}
+.cl-why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.cl-why div{padding:12px 14px;border:1px dashed var(--border);border-radius:10px;font-size:13px;color:var(--text2);line-height:1.5}
+.cl-why b{display:block;color:var(--heading);margin-bottom:2px}
+.cl-prog{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--card)}
+.cl-prog-bar{height:8px;border-radius:4px;background:var(--border);overflow:hidden}
+.cl-prog-bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:4px;transition:width .3s}
+.cl-prog-row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13px;color:var(--text2)}
+.cl-list{display:grid}
+.cl-it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:start;padding:14px 20px;border-top:1px solid var(--border)}
+.cl-list .cl-it:first-child{border-top:0}
+.cl-it.gone .cl-name b,.cl-it.gone .cl-what{color:var(--text2)}
+.cl-main{min-width:0;display:grid;gap:4px}
+.cl-name{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.cl-name b{color:var(--heading);font-size:14px;overflow-wrap:anywhere}
+.cl-what{margin:0;font-size:13px;line-height:1.5;color:var(--text);max-width:110ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cl-asks{margin:0;font-size:12.5px;line-height:1.5;color:var(--text2);max-width:110ch}
+.cl-asks b{color:var(--heading);font-weight:600}
+.cl-meta{margin:2px 0 0;font-size:12.5px;color:var(--text2)}
+.cl-rowacts{justify-content:flex-end}
+.cl-det{grid-column:1/-1;display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 14px;margin:4px 0 0;padding:12px 14px;border:1px dashed var(--border);border-radius:10px;font-size:12.5px}
+.cl-det dt{color:var(--text2)}
+.cl-det dd{margin:0;color:var(--text);overflow-wrap:anywhere}
+.cl-retired{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 20px;border-top:1px solid var(--border);background:var(--surface2)}
+.cl-howto{margin:14px 20px 4px;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface2)}
+.cl-howto-t{font-weight:600;color:var(--heading);font-size:14px;margin-bottom:8px}
+.cl-howto-l{margin:0;padding:0;list-style:none;counter-reset:hs;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.cl-howto-l li{counter-increment:hs;position:relative;padding:2px 0 0 34px;font-size:13px;line-height:1.5;color:var(--text2)}
+.cl-howto-l li::before{content:counter(hs);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--btn-pri-bg,var(--blue));color:var(--btn-pri-ink,var(--on-accent));font-weight:600;font-size:12.5px;display:flex;align-items:center;justify-content:center}
+.cl-howto-l b{display:block;color:var(--heading);font-weight:600}
+.cl-howto-n{margin:10px 0 0;font-size:12.5px;color:var(--text2)}
+.cl-use-hint{margin:2px 0 0;font-size:12.5px;color:var(--blue);font-weight:600}
+.cl-use{display:grid;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border);background:var(--surface2)}
+.cl-use .nim-msg{margin:0}
+.cl-use-title{margin:0 0 2px;font-size:15px;font-weight:600;color:var(--heading)}
+.cl-use-head .nim-hint{margin:0}
+.cl-use-list{display:grid;border:1px solid var(--border);border-radius:10px;background:var(--card);overflow:hidden}
+.cl-use-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border-top:1px solid var(--border);cursor:pointer}
+.cl-use-row:first-child{border-top:0}
+.cl-use-row.off{cursor:default}
+.cl-use-row input,.cl-use-sub input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--blue)}
+.cl-use-main{display:grid;gap:3px;min-width:0}
+.cl-use-name{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.cl-use-name b{color:var(--heading);font-size:13.5px;overflow-wrap:anywhere}
+.cl-use-row.off .cl-use-name b{color:var(--text2)}
+.cl-use-cur{font-size:12.5px;color:var(--text2)}
+.cl-use-ch{font-size:12.5px;line-height:1.55;color:var(--text)}
+.cl-use-why{font-size:12.5px;line-height:1.5;color:var(--warn-fg)}
+.cl-use-sub{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;font-size:13px;color:var(--heading);font-weight:600;cursor:pointer}
+.cl-use-sub .nim-hint{display:block;margin:2px 0 0;font-weight:400}
+.cl-insp{padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--ok-bg)}
+.cl-insp.bad{background:var(--warn-bg)}
+.cl-insp-t{font-weight:600;font-size:13px;color:var(--ok-fg);margin-bottom:6px}
+.cl-insp.bad .cl-insp-t,.cl-insp.bad .cl-insp-n{color:var(--warn-fg)}
+.cl-insp-d{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 14px;margin:0;font-size:12.5px}
+.cl-insp-d dt{color:var(--text2)}
+.cl-insp-d dd{margin:0;color:var(--text);overflow-wrap:anywhere}
+.cl-insp-n{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--text)}
+@media (max-width:700px){.cl-howto{margin:12px 16px 4px}.cl-use{padding:14px 16px}.cl-insp-d{grid-template-columns:minmax(0,1fr);gap:0}.cl-insp-d dd{margin-bottom:4px}.cl-it{grid-template-columns:minmax(0,1fr);padding:14px 16px}.cl-rowacts{justify-content:flex-start}.cl-det{grid-template-columns:minmax(0,1fr);gap:2px}.cl-det dd{margin-bottom:6px}.cl-retired{padding:12px 16px}}
+<!--@eval-->
+<g:evaluate var="jvar_nim" object="false">
+  var d = { api: '' };
+  try {
+    var ws = new GlideRecord('sys_ws_definition');
+    ws.addQuery('service_id', 'nimbus');
+    ws.setLimit(1);
+    ws.query();
+    if (ws.next()) d.api = String(ws.getValue('base_uri')) + '/v1';
+  } catch (e) { d.api = ''; }
+  encodeURIComponent(JSON.stringify(d));
+</g:evaluate>
+<!--@body-->
+      <div class="ph">
+        <div class="ph-top">
+          <div class="ph-id">
+            <div class="ph-tile">&#128230;</div>
+            <div class="ph-idtext"><div class="ph-eyebrow">Imaging, build</div><h1 class="ph-title">Content Library</h1>
+              <div class="ph-sub">Every file a task sequence uses, versioned and hash-checked. Windows comes from Microsoft, driver packs from Lenovo, Dell and HP, and your own scripts and files live in Azure. Steps pick them by name instead of pasted links.</div></div>
+          </div>
+          <div class="ph-ctl"><button class="ph-btn" type="button" id="clReload">&#8635; Refresh</button></div>
+        </div>
+      </div>
+      <script>window.NIM_DATA="${jvar_nim}";</script>
+      <div class="nim-wrap">
+        <div id="clNote"></div>
+        <div class="card">
+          <div class="cl-tabs" id="clTabs"></div>
+          <div id="clForm"></div>
+          <div id="clBody"><div class="card-body"><div class="nim-empty">Loading the library...</div></div></div>
+        </div>
+        <div class="cl-why">
+          <div><b>Windows arrives up to date</b>Each month Nimbus Server adds the newest updates to every release in use and keeps the image in Azure. Microsoft's own download stays the fallback. Drivers stream from the makers, checked against their hashes.</div>
+          <div><b>New builds wait for you</b>A Windows image starts as New, goes to Testing on lab VMs, and devices get it only after a Nimbus admin approves it.</div>
+          <div><b>One upload, every sequence</b>Upload a new version of a file once, then press Use in Sequences on it. Each task sequence you tick gets a new version that uses it, and a Nimbus admin approves it.</div>
+        </div>
+      </div>

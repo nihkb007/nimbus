@@ -1,0 +1,140 @@
+/* Shared by every Nimbus page. Tokens only, no literal colours (dark themes), no raw greater-than. */
+.nim-wrap{max-width:none;width:100%;box-sizing:border-box}
+.nim-narrow{max-width:760px}
+.nim-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(360px,1fr);gap:16px;align-items:start}
+@media (max-width:1100px){.nim-grid{grid-template-columns:minmax(0,1fr)}}
+.nim-stack{display:flex;flex-direction:column;gap:16px}
+.nim-stack .card{margin-bottom:0}
+.card-header .nim-sub{font-size:12px;color:var(--text2);margin-left:10px;font-weight:400}
+.card-header .nim-act{margin-left:auto;display:flex;gap:8px}
+.nim-f{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.nim-lbl{font-size:12.5px;font-weight:700;color:var(--heading)}
+.nim-in{width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;font-family:inherit;background:var(--card);color:var(--text);outline:none}
+.nim-in:focus{border-color:var(--blue)}
+.nim-in:disabled{opacity:.6}
+.nim-hint{font-size:12.5px;color:var(--text2);line-height:1.5;margin:0}
+.nim-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.nim-two{grid-template-columns:minmax(0,1fr)}}
+.nim-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nim-dev{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;padding:12px 14px;margin-bottom:16px;border:1px solid var(--border);border-radius:10px;background:var(--surface2)}
+.nim-dev b{color:var(--heading);font-size:14px}
+.nim-small{font-size:12.5px;color:var(--text2);line-height:1.5;margin-top:3px}
+.nim-name{display:flex;align-items:stretch}
+.nim-name select{border-radius:8px 0 0 8px;width:auto;min-width:110px}
+.nim-suffix{display:inline-flex;align-items:center;padding:0 12px;border:1px solid var(--border);border-left:none;border-radius:0 8px 8px 0;background:var(--surface2);font-family:Consolas,'Cascadia Mono',monospace;font-size:13.5px;color:var(--heading);white-space:nowrap}
+.nim-mono{font-family:Consolas,'Cascadia Mono',monospace}
+.nim-foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--border);background:var(--surface2)}
+.nim-msg{padding:11px 14px;border-radius:8px;font-size:13px;line-height:1.5;margin-bottom:16px;border:1px solid var(--border)}
+.nim-msg.ok{background:var(--ok-bg);color:var(--ok-fg)}
+.nim-msg.err{background:var(--err-bg);color:var(--err-fg)}
+.nim-msg.warn{background:var(--warn-bg);color:var(--warn-fg)}
+.nim-msg.info{background:var(--info-bg);color:var(--info-fg)}
+/* Links and bold text in a message keep the message's own color, so they read as well as its text in every theme. */
+.nim-msg a,.nim-msg b{color:inherit}
+.nim-msg a{text-decoration:underline;font-weight:600}
+.nim-okline{font-size:12.5px;color:var(--fg-green)}
+.nim-badline{font-size:12.5px;color:var(--fg-red)}
+.nim-empty{padding:14px 16px;border:1px dashed var(--border);border-radius:10px;font-size:13px;color:var(--text2);line-height:1.5}
+.nim-pick{margin-top:4px;border:1px solid var(--border);border-radius:8px;background:var(--card);overflow:hidden}
+.nim-pick button{display:block;width:100%;text-align:left;padding:8px 12px;background:var(--card);color:var(--text);font-size:13px;border-bottom:1px solid var(--border)}
+.nim-pick button:hover,.nim-pick button:focus{background:var(--surface2)}
+.nim-pick .nim-small{margin:0}
+.nim-chosen{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);font-size:13px;color:var(--text)}
+.nim-chosen b{color:var(--heading)}
+.nim-kv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 12px;font-size:13px}
+.nim-kv dt{color:var(--text2)}
+.nim-kv dd{margin:0;color:var(--text);overflow-wrap:anywhere}
+.nim-link{color:var(--blue);font-weight:600}
+.nim-link:hover{text-decoration:underline}
+.nim-linkbtn{background:none;border:0;padding:0;cursor:pointer;font:inherit;font-weight:600}
+/* In-page dialogs (shared.client.js): inside the page and its theme, never the browser's own box. */
+.nim-dlg-back{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.nim-dlg{width:100%;max-width:460px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;box-shadow:0 18px 48px rgba(0,0,0,.45)}
+.nim-dlg-title{font-weight:800;color:var(--heading);font-size:15px;margin-bottom:8px}
+.nim-dlg-text{margin:0 0 16px;color:var(--text);font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}
+.nim-dlg-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.nim-dlg .btn-danger{background:var(--fg-red);border-color:var(--fg-red);color:#fff}
+/* Tech code expiry banner (chrome.html, shared.client.js) and the code state chips (Overview, Settings). */
+.nim-tcb{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:12px 16px;margin:0 0 16px;border-radius:10px;background:var(--warn-bg);border:1px solid var(--fg-amber);color:var(--warn-fg)}
+.nim-tcb-ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--fg-amber);color:var(--card);font-weight:800;flex:none}
+.nim-tcb p{margin:0;flex:1 1 320px;min-width:0;font-size:13.5px;line-height:1.5}
+.nim-tcb b{font-weight:700}
+.nim-tcb .btn{flex:none}
+.nim-state{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;padding:2px 10px;border-radius:999px;border:1px solid var(--border);white-space:nowrap;color:var(--text2);background:transparent}
+.nim-state i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.nim-state.ok{color:var(--fg-green);border-color:var(--fg-green)}
+.nim-state.warn{color:var(--fg-amber);border-color:var(--fg-amber)}
+.nim-state.bad{color:var(--fg-red);border-color:var(--fg-red)}
+.ts-fin{display:inline-block;vertical-align:middle;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--border);margin-left:4px;white-space:nowrap}
+.ts-fin.en{color:var(--blue);border-color:var(--blue)}
+.ts-fin.hy{color:var(--fg-amber);border-color:var(--fg-amber)}
+/* In the phone app (inapp=1, chrome.html sets html.nim-inapp): no sidebar, IntuneSync top bar or IntuneSync attention strip, a Back to
+   Deskside bar, 375 px wide with no sideways scroll. Image a Device is not used in the app (the app's Imaging tab scans the code), so
+   every link to it is hidden and the page itself shows a short note (nim-noapp, nim-appnote). At phone width list tables become
+   stacked rows: the first cell is the row's title, a state chip sits beside it, every other cell carries its column name
+   (shared.client.js sets data-label). */
+.nim-appbar,.nim-appnote{display:none}
+html.nim-inapp,html.nim-inapp body{overflow-x:hidden;max-width:100%}
+html.nim-inapp body{padding:0 !important;margin:0 !important}
+.nim-inapp #intuneFeed,.nim-inapp .nim-noapp,.nim-inapp a[href*="intune_imaging_start"]{display:none !important}
+.nim-inapp .nim-appnote{display:block}
+html.nim-inapp .sidebar,html.nim-inapp .navdrawer-btn,html.nim-inapp .navdrawer-scrim{display:none !important}
+html.nim-inapp .main-area::before{content:none !important;display:none !important}
+.nim-inapp .main-area{margin-left:0 !important;width:100%;max-width:100%;min-width:0}
+.nim-inapp .nim-appbar{display:flex;align-items:center;position:sticky;top:0;z-index:900;box-sizing:border-box;width:100%;min-height:44px;margin:0;
+  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));
+  background-color:var(--bg);background-image:linear-gradient(var(--card),var(--card));border-bottom:1px solid var(--border);isolation:isolate}
+.nim-appback{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--blue);font-weight:600;font-size:14px}
+.nim-appback:hover,.nim-appback:focus-visible{text-decoration:underline}
+@media (max-width:760px){
+.nim-inapp .page-body{padding:12px 12px 24px}
+.nim-inapp .card-header{flex-wrap:wrap;gap:8px;padding:12px 14px}
+.nim-inapp .card-body{padding:14px}
+.nim-inapp .card{max-width:100%}
+.nim-inapp .page-body table.sl-tbl,.nim-inapp .page-body table.tb-mt{display:block;max-width:100%;overflow-x:auto}
+.nim-inapp .nim-rows{display:block;width:100%;max-width:100%;border:0;table-layout:auto}
+.nim-inapp .nim-rows colgroup,.nim-inapp .nim-rows thead{display:none}
+.nim-inapp .nim-rows tbody,.nim-inapp .nim-rows tfoot{display:block}
+.nim-inapp .nim-rows tr{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;padding:10px 12px;border-bottom:1px solid var(--border);background:transparent}
+.nim-inapp .nim-rows tr:last-child{border-bottom:0}
+.nim-inapp .nim-rows td,.nim-inapp .nim-rows tbody th{display:block;flex:1 1 100%;min-width:0;box-sizing:border-box;width:auto !important;padding:0;border:0;
+  text-align:left;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:13px;line-height:1.45}
+.nim-inapp .nim-rows td[data-label]{position:relative;padding-left:104px;min-height:18px}
+.nim-inapp .nim-rows td[data-label]::before{content:attr(data-label);position:absolute;left:0;top:1px;width:96px;font-size:11.5px;font-weight:600;
+  line-height:1.5;color:var(--text2);white-space:normal}
+.nim-inapp .nim-rows .nim-rowtitle{flex:1 1 auto;width:auto;order:-2;padding-left:0;font-weight:700;color:var(--heading);font-size:14px}
+.nim-inapp .nim-rows .nim-rowtitle::before{content:none}
+.nim-inapp .nim-rows .nim-chipcell{display:contents}
+.nim-inapp .nim-rows .nim-chipcell::before{content:none}
+.nim-inapp .nim-rows .nim-chipcell .nim-chip{order:-1;flex:0 0 auto;margin-left:auto}
+.nim-inapp .nim-rows .nim-chipcell .nim-chiprest{flex:1 1 100%;min-width:0;font-size:12.5px;color:var(--text2)}
+.nim-inapp .nim-rows td:empty{display:none}
+.nim-inapp .nim-rows .nim-bar{max-width:180px}
+.nim-inapp .nim-grid,.nim-inapp .nim-two{grid-template-columns:minmax(0,1fr)}
+.nim-inapp .nim-kv{grid-template-columns:minmax(90px,auto) minmax(0,1fr)}
+.nim-inapp img,.nim-inapp pre{max-width:100%}
+.nim-inapp pre{overflow-x:auto}
+/* The phone app's sheet (shared.client.js nimSheet): what opens a new window on a computer, a log or a printable report, shows here. */
+.nim-sheet{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;background:var(--bg)}
+.nim-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;min-height:48px;flex:0 0 auto;
+  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));
+  background-color:var(--bg);background-image:linear-gradient(var(--card),var(--card));border-bottom:1px solid var(--border)}
+.nim-sheet-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;font-size:15px;color:var(--heading)}
+.nim-sheet-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:auto;-webkit-overflow-scrolling:touch;
+  padding:12px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.nim-sheet-doc{flex:1 1 auto;width:100%;min-height:70vh;border:0;border-radius:8px;background:#fff}
+.nim-sheet-log{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 Consolas,Menlo,monospace;color:var(--text)}
+html.nim-sheet-on,html.nim-sheet-on body{overflow:hidden}
+}
+.nim-how{margin-top:8px;border:1px solid var(--border);border-radius:8px;padding:8px 12px;background:var(--card)}
+.nim-how summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--text);list-style:none}
+.nim-how summary::-webkit-details-marker{display:none}
+.nim-how summary::before{content:"\25B8";display:inline-block;width:16px;color:var(--text2)}
+.nim-how[open] summary::before{content:"\25BE"}
+.nim-how ol,.nim-how ul{margin:6px 0 8px;padding-left:20px;font-size:12.5px;line-height:1.5;color:var(--text)}
+.nim-how li{margin:3px 0}
+.nim-how .nim-hint{margin:6px 0 0}
+/* The page header buttons (.ph-btn, from the theme) lose to the platform's button:not(.btn) wash at (0,1,1), which made Refresh,
+   Export and the like look pale and disabled. Restated at (0,2,1) with the theme's own values. */
+.nim-wrap button.ph-btn,html button.ph-btn{color:var(--heading);background:color-mix(in srgb,var(--blue) 16%,var(--card));border:1px solid color-mix(in srgb,var(--blue) 40%,var(--border))}
+html button.ph-btn:hover{border-color:var(--blue)}

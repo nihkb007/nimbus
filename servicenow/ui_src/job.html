@@ -1,0 +1,487 @@
+<!--@meta title="Imaging Job" role="x_intune_imaging"-->
+<!--@css-->
+/* Header: the state pill beside the name, the actions, and the key numbers under it. Tokens only (dark themes first). */
+/* (32) Enrollment Repair job: steps, check report, details, timeline and the device's repairs. */
+.en-list{list-style:none;margin:0;padding:0}
+.en-list li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--border)}
+.en-list li:first-child{border-top:0}
+.en-list .jb-pill{margin-left:0;flex:none;vertical-align:0}
+.en-list .en-t{min-width:0;overflow-wrap:anywhere}
+.en-tbl{width:100%;border-collapse:collapse}
+.en-tbl th,.en-tbl td{text-align:left;padding:8px;border-top:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}
+.en-tbl .jb-pill{margin-left:0;vertical-align:0}
+@media (max-width:760px){.en-tbl thead{display:none}.en-tbl tr{display:block;border-top:1px solid var(--border);padding:6px 0}.en-tbl td{display:block;border-top:0;padding:2px 8px}}
+.jb-pill{display:inline-flex;align-items:center;margin-left:10px;padding:1px 10px;border-radius:999px;font:700 12px/20px Bahnschrift,'Segoe UI',sans-serif;letter-spacing:.6px;text-transform:uppercase;vertical-align:3px;background:var(--info-bg);color:var(--info-fg);white-space:nowrap}
+.jb-pill.p-ok{background:var(--ok-bg);color:var(--ok-fg)}
+.jb-pill.p-bad{background:var(--err-bg);color:var(--err-fg)}
+.jb-pill.p-warn{background:var(--warn-bg);color:var(--warn-fg)}
+.jb-pill.p-none{background:var(--surface2);color:var(--text2)}
+.jb-pill.p-lab{background:var(--violet-bg);color:var(--violet-fg);margin-left:6px}
+.jb-pill.p-wait{background:var(--violet-bg);color:var(--violet-fg);text-transform:none;letter-spacing:.2px}
+.jb-pill.p-quiet{background:var(--surface2);color:var(--text2);margin-left:6px;text-transform:none;letter-spacing:.2px}
+.ph-btn.jb-pri{background:var(--btn-pri-bg,var(--blue));border-color:var(--btn-pri-bg,var(--blue));color:var(--btn-pri-ink,#fff)}
+.ph-btn.jb-ghost{background:transparent;border-color:var(--border);color:var(--text)}
+.ph-btn.jb-dng{background:transparent;color:var(--fg-red);border-color:color-mix(in srgb,var(--fg-red) 45%,var(--border))}
+.ph-btn:disabled{opacity:.55;cursor:default}
+.jb-kpis{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-top:1px solid var(--line)}
+.jb-kpis:empty{display:none}
+.jb-kpi{padding:12px 16px;border-right:1px solid var(--line);min-width:0}
+.jb-kpi:last-child{border-right:0}
+.jb-kpi .k{font:700 11px/1.2 Bahnschrift,'Segoe UI',sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--text2)}
+.jb-kpi .v{margin-top:6px;font:700 20px/1.25 Bahnschrift,'Segoe UI',sans-serif;color:var(--heading);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jb-kpi .v.v-long{font-size:16px;line-height:1.55}
+.jb-kpi .v.v-ok{color:var(--fg-green)}
+.jb-kpi .v.v-bad{color:var(--fg-red)}
+.jb-kpi .v.v-warn{color:var(--fg-amber)}
+.jb-kpi .d{margin-top:2px;font-size:12px;line-height:1.45;color:var(--text2);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:1060px){.jb-kpis{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.jb-kpi{border-bottom:1px solid var(--line)}.jb-kpi:nth-child(2n){border-right:0}}
+/* At phone width a tile's value wraps to two lines at most and its sub-line shows in full, never cut with an ellipsis. */
+@media (max-width:760px){.jb-kpi{padding:12px 14px}.jb-kpi .v{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.jb-kpi .v.v-long{font-size:15px;line-height:1.4}.jb-kpi .d{display:block;-webkit-line-clamp:unset;overflow:visible}
+.page-body .jb-stm{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
+/* The VPN wait banner. */
+.nim-banner{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;padding:14px 16px;margin-bottom:16px;border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:10px;background:var(--card)}
+.nim-banner h3{margin:0 0 4px;font-size:15px;color:var(--heading)}
+.nim-banner p{margin:0;font-size:13px;color:var(--text);line-height:1.5}
+.nim-banner .nim-row{margin-left:auto}
+/* The failure box: the reason in plain words, the AD path as chips, the fix, Retry beside it. */
+.jb-fail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 14px;padding:14px 16px;margin-bottom:16px;border-radius:12px;background:var(--err-bg);border:1px solid color-mix(in srgb,var(--fg-red) 40%,transparent)}
+.jb-fail .x{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--fg-red);color:var(--card);font-weight:800;font-size:17px}
+.jb-fx{min-width:0}
+.jb-fail h3{margin:2px 0 4px;font:700 17px/1.25 Bahnschrift,'Segoe UI',sans-serif;color:var(--heading);overflow-wrap:anywhere}
+.jb-fail p{margin:0 0 8px;font-size:13.5px;line-height:1.5;color:var(--text);max-width:90ch;overflow-wrap:anywhere}
+.jb-fail p.jb-fix{color:var(--heading);font-weight:600}
+.jb-fail .nim-small{margin:0}
+.jb-tail summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--heading)}
+.jb-tail pre{margin:8px 0 0;padding:10px 12px;max-height:340px;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:8px;font:12px/1.45 Consolas,'Cascadia Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
+.jb-fail .acts{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.jb-ad{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;font-size:12.5px;color:var(--text2)}
+.jb-adl{font-weight:600}
+.jb-fail.jb-wait{background:var(--violet-bg);border-color:color-mix(in srgb,var(--fg-violet) 40%,transparent)}
+.jb-wait .x{background:color-mix(in srgb,var(--fg-violet) 22%,transparent);color:var(--fg-violet)}
+.jb-fail.jb-chg{background:var(--info-bg);border-color:var(--border)}
+.jb-chg .x{background:color-mix(in srgb,var(--blue) 22%,transparent);color:var(--blue)}
+.jb-fail.jb-wait.jb-cap{background:var(--err-bg);border-color:color-mix(in srgb,var(--fg-red) 40%,transparent)}
+.jb-wait.jb-cap .x{background:var(--fg-red);color:var(--card)}
+@media (max-width:640px){.jb-fail{grid-template-columns:minmax(0,1fr)}.jb-fail .x{display:none}.jb-fail .acts{flex-direction:row;flex-wrap:wrap}}
+.jb-chip{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border-radius:6px;font:600 11.5px/18px 'Segoe UI',sans-serif;letter-spacing:0;text-transform:none;background:var(--surface2);color:var(--text2);border:1px solid var(--line);white-space:nowrap}
+.jb-ad .jb-chip{font-family:Consolas,'Cascadia Mono',monospace;font-weight:500;white-space:normal;overflow-wrap:anywhere;color:var(--heading)}
+.jb-chip.c-ok{background:var(--ok-bg);color:var(--ok-fg);border-color:transparent}
+.jb-chip.c-warn{background:var(--warn-bg);color:var(--warn-fg);border-color:transparent}
+.jb-chip.c-bad{background:var(--err-bg);color:var(--err-fg);border-color:transparent}
+.jb-chip.c-info{background:var(--info-bg);color:var(--info-fg);border-color:transparent}
+/* Where the time went: one strip to scale with no text inside, waits hatched; names and times sit in the line below. */
+.jb-strip{display:flex;height:28px;border-radius:8px;overflow:hidden;gap:2px}
+.jb-seg{flex:1 1 0;min-width:4px;box-sizing:border-box;cursor:pointer}
+.jb-seg:hover{filter:brightness(1.12)}
+.k1{background:var(--fg-blue)}
+.k2{background:var(--fg-cyan)}
+.k3{background:color-mix(in srgb,var(--fg-cyan) 45%,var(--fg-green))}
+.k4{background:var(--fg-violet)}
+.k5{background:var(--fg-green)}
+.kx{background:var(--fg-red)}
+.kw{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--text2) 55%,var(--card)) 0 6px,color-mix(in srgb,var(--text2) 25%,var(--card)) 6px 12px)}
+.kn{background:var(--surface2);border:1px dashed var(--border)}
+.jb-ticks{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 14px;margin-top:6px;font-size:11.5px;color:var(--text2);font-variant-numeric:tabular-nums}
+.jb-segtip{min-height:0;margin-top:4px;font-size:12px;color:var(--heading);font-variant-numeric:tabular-nums}
+.jb-segtip:empty{display:none}
+.jb-legend{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--text2)}
+.jb-legend span{white-space:nowrap}
+.jb-legend b{font-weight:600;color:var(--heading);font-variant-numeric:tabular-nums}
+.jb-legend em{font-style:normal}
+.jb-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-sizing:border-box}
+/* Steps: a header row per phase, one row per step that opens to its details. */
+#jobStepsCard .card-header{flex-wrap:wrap;gap:8px}
+#jobStepsCard .nim-act{align-items:center;flex-wrap:wrap}
+.jb-ph{display:flex;align-items:center;gap:10px;padding:9px 16px;background:var(--surface2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:700 12px/1.2 Bahnschrift,'Segoe UI',sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--heading)}
+.jb-ph:first-child{border-top:0}
+.jb-ph i{width:10px;height:10px;border-radius:3px;flex:none}
+.jb-ph .t{margin-left:auto;font:600 12px 'Segoe UI',sans-serif;letter-spacing:0;text-transform:none;color:var(--text2);text-align:right}
+.jb-st{border-bottom:1px solid var(--line)}
+#jobSteps .jb-sth{display:grid;grid-template-columns:22px minmax(0,1fr) 150px;gap:4px 10px;align-items:center;width:100%;padding:9px 16px;margin:0;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:none;min-height:0;box-sizing:border-box}
+#jobSteps .jb-sth:hover{background:var(--surface2)}
+#jobSteps .jb-sth:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+#jobSteps .jb-static,#jobSteps .jb-static:hover{cursor:default;background:transparent}
+.jb-st.open{background:color-mix(in srgb,var(--info-bg) 45%,transparent)}
+.jb-st.st-bad{background:var(--err-bg)}
+.jb-dot{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;flex:none;box-sizing:border-box;font:800 11px/1 'Segoe UI',sans-serif;background:var(--surface2);color:var(--text2)}
+.jb-dot.d-ok{background:var(--ok-bg);color:var(--ok-fg)}
+.jb-dot.d-bad{background:var(--fg-red);color:var(--card)}
+.jb-dot.d-run{background:var(--info-bg);color:var(--info-fg)}
+.jb-dot.d-warn{background:var(--warn-bg);color:var(--warn-fg)}
+.jb-dot.d-no,.jb-dot.d-wait{background:transparent;border:1.5px dashed var(--border)}
+.jb-stx{display:block;min-width:0}
+.jb-stn{display:flex;gap:4px 8px;align-items:center;flex-wrap:wrap;font-size:13.5px;font-weight:600;color:var(--heading);overflow-wrap:anywhere}
+.jb-stm{display:block;margin-top:1px;font-size:12.5px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jb-st.st-not .jb-stx{opacity:.65}
+.jb-dur{display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:8px;align-items:center;font-size:12px;color:var(--text2);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.jb-dur .b{display:block;height:4px;border-radius:2px;background:transparent;overflow:hidden}
+.jb-dur .b i{display:block;height:100%;border-radius:3px}
+.jb-more{margin:0 16px 12px 48px;padding:10px 12px;font-size:12.5px;background:var(--card);border:1px solid var(--line);border-radius:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px}
+.jb-more dt{color:var(--text2);font-size:11.5px}
+.jb-more dd{margin:0;color:var(--heading);font-weight:600;overflow-wrap:anywhere}
+.jb-more .w{grid-column:1 / -1}
+.jb-more dd.jb-txt{font-weight:400;color:var(--text);line-height:1.5}
+.jb-win .card-header .nim-act{flex-wrap:wrap;justify-content:flex-end}
+.jb-winmsg{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:var(--text);overflow-wrap:anywhere}
+.jb-more.jb-wdl{margin:0}
+.jb-pre{margin:2px 0 0;padding:8px 10px;max-height:160px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 Consolas,'Cascadia Mono',monospace;background:var(--surface2);border:1px solid var(--line);border-radius:6px;color:var(--heading)}
+.jb-logs{display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:4px}
+.jb-logs .nim-mono{font-size:12px;overflow-wrap:anywhere}
+.jb-nt{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 16px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--text2)}
+.jb-nt .jb-dot{width:14px;height:14px;font-size:9px;margin-left:2px}
+.jb-ntx{overflow-wrap:anywhere;line-height:1.45}
+.jb-nt .tm{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:640px){#jobSteps .jb-sth{grid-template-columns:22px minmax(0,1fr)}.jb-dur{grid-column:2}.jb-more{margin-left:16px}.jb-nt{grid-template-columns:22px minmax(0,1fr)}.jb-nt .tm{grid-column:2}}
+/* Side column: the ready check with each time, after Ready, the facts. */
+.jb-chk{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--text)}
+.jb-chk:last-child{border-bottom:0}
+.jb-chk .w{font-size:12px;color:var(--text2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.jb-chk .d,.jb-aft .d{display:block;font-size:12px;color:var(--text2);line-height:1.45}
+.jb-aft{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--text);overflow-wrap:anywhere}
+.jb-aft:last-child{border-bottom:0}
+.jb-aft .jb-dot{margin-top:1px}
+.jb-aft.a-bad b{color:var(--fg-red)}
+.jb-aft.a-warn b{color:var(--fg-amber)}
+.job-logs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.job-logs li{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;font-size:13px}
+.job-logs a{overflow-wrap:anywhere;min-width:0}
+/* Diagnostics (Nimbus Admins): tabs, key and value lists, tables, the time bars and the log viewer. Tokens only. */
+.dx-card{margin-top:16px}
+.dx-tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--border);overflow-x:auto}
+#dxTabs button{background:transparent;color:var(--text2);font-size:13px;font-weight:600;padding:12px 12px 10px;border:0;border-radius:0;box-shadow:none;white-space:nowrap;min-height:0}
+#dxTabs button:hover{color:var(--heading);background:var(--surface2)}
+#dxTabs button[aria-selected="true"]{color:var(--heading);box-shadow:inset 0 -2px 0 var(--blue)}
+#dxTabs button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.dx-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px}
+@media (max-width:900px){.dx-cols{grid-template-columns:minmax(0,1fr)}}
+.dx-sec{min-width:0;margin-bottom:24px}
+.dx-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font:600 11.5px Bahnschrift,'Segoe UI',sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--heading)}
+.dx-h .nim-small{margin:0;letter-spacing:0;text-transform:none;font-weight:400;font-family:-apple-system,'Segoe UI',sans-serif}
+.dx-kv{grid-template-columns:168px minmax(0,1fr)}
+.dx-kv dd .nim-small{margin-top:2px}
+@media (max-width:560px){.dx-kv{grid-template-columns:minmax(0,1fr);gap:2px 0}.dx-kv dd{margin-bottom:8px}}
+.dx-muted{color:var(--text2);font-size:12.5px}
+p.dx-muted{margin:0;line-height:1.5}
+.dx-good{color:var(--fg-green);font-weight:600;font-size:13px;margin:0}
+.dx-warn{color:var(--fg-amber);font-weight:600;font-size:12px;margin-left:6px}
+.dx-lead{margin:0 0 14px;font-size:13.5px;color:var(--text)}
+.dx-lead b{color:var(--heading)}
+.dx-tag{display:inline-block;padding:1px 8px;border-radius:999px;font:600 11px -apple-system,'Segoe UI',sans-serif;letter-spacing:0;text-transform:none;border:1px solid var(--border);color:var(--text2);background:var(--surface2);vertical-align:1px}
+.dx-tag.ok{color:var(--ok-fg);background:var(--ok-bg);border-color:transparent}
+.dx-tag.bad{color:var(--err-fg);background:var(--err-bg);border-color:transparent}
+.dx-tag.run{color:var(--info-fg);background:var(--info-bg);border-color:transparent}
+.dx-meter{display:inline-block;vertical-align:middle;width:84px;height:6px;border-radius:3px;background:var(--surface2);border:1px solid var(--border);margin-left:10px;overflow:hidden}
+.dx-meter i{display:block;height:100%;background:var(--fg-green)}
+.dx-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+.dx-table{table-layout:fixed;min-width:680px}
+.dx-table td{vertical-align:top;overflow-wrap:anywhere}
+.dx-ph{font:600 11px Bahnschrift,'Segoe UI',sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--text2);padding:12px 8px 4px}
+.dx-ph:first-child{padding-top:0}
+.dx-bars{display:grid;gap:2px}
+.dx-bar{display:grid;grid-template-columns:minmax(170px,300px) minmax(0,1fr) 124px;gap:4px 14px;align-items:center;padding:5px 8px;border-radius:6px}
+.dx-bar:hover{background:var(--surface2)}
+.dx-bl{min-width:0}
+.dx-bl b{display:block;font-size:13px;color:var(--text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dx-bl span{display:block;font-size:11.5px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dx-bt{height:10px;border-radius:5px;background:var(--surface2);border:1px solid var(--border);overflow:hidden}
+.dx-bt i{display:block;height:100%;background:var(--text2);opacity:.45;border-radius:5px}
+.dx-bar.top .dx-bt i{background:var(--blue);opacity:1}
+.dx-bar.top .dx-bl b{color:var(--heading)}
+.dx-bar.gap .dx-bt i{background:var(--fg-amber);opacity:.75}
+.dx-bar.gap.top .dx-bt i{opacity:1}
+.dx-bar.bad .dx-bt i{background:var(--fg-red);opacity:.8}
+.dx-bv{font-size:12.5px;color:var(--text);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dx-bar.top .dx-bv{font-weight:700;color:var(--heading)}
+.dx-pc{display:inline-block;min-width:34px;margin-left:8px;color:var(--text2);font-weight:400}
+@media (max-width:1180px){.dx-bar{grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:5px 8px}.dx-bt{grid-column:1 / 3;grid-row:2;height:8px}.dx-bl{display:flex;align-items:baseline;gap:8px}.dx-bl b{flex:0 1 auto;min-width:0}.dx-bl span{flex:1 1 0;min-width:0}}
+.lv-files{margin-bottom:16px}
+.lv-files tbody tr{cursor:pointer}
+.lv-files tbody tr:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.lv-files tr.on td{background:var(--info-bg);color:var(--info-fg)}
+.lv-files .r{text-align:right;white-space:nowrap}
+.lv-files .nw{white-space:nowrap}
+.lv-fn{overflow-wrap:anywhere}
+.lv-view{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--card)}
+.lv-none{border-style:dashed}
+.lv-none .nim-hint{padding:16px}
+.lv-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--border);background:var(--surface2)}
+.lv-id{min-width:0;flex:1 1 260px}
+.lv-id .nim-small{margin:2px 0 0}
+.lv-name{font-family:Consolas,'Cascadia Mono',monospace;font-weight:700;color:var(--heading);font-size:13.5px;overflow-wrap:anywhere}
+.lv-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.lv-search{width:220px;max-width:100%;padding:6px 10px;font-size:13px}
+.lv-sw{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text);cursor:pointer;white-space:nowrap}
+.lv-sw{position:relative}
+#lvIssues{position:absolute;left:0;top:0;width:34px;height:20px;margin:0;opacity:0;cursor:pointer}
+.lv-track{position:relative;display:inline-block;width:34px;height:20px;box-sizing:border-box;border-radius:10px;border:1px solid var(--border);background:var(--line);flex:0 0 auto;transition:background .15s}
+.lv-track::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--text2);transition:left .15s,background .15s}
+#lvIssues:checked + .lv-track{background:var(--blue);border-color:var(--blue)}
+#lvIssues:checked + .lv-track::after{left:16px;background:var(--card)}
+#lvIssues:focus-visible + .lv-track{outline:2px solid var(--blue);outline-offset:2px}
+.lv-sum{display:flex;flex-wrap:wrap;gap:4px 16px;padding:7px 14px;font-size:12px;color:var(--text2);border-bottom:1px solid var(--border)}
+.lv-sum b{color:var(--text)}
+.lv-sum .w,.lv-sum .w b{color:var(--fg-amber)}
+.lv-sum .e,.lv-sum .e b{color:var(--fg-red)}
+.lv-lines{max-height:68vh;overflow:auto;font:12px/1.6 Consolas,'Cascadia Mono',monospace;color:var(--text);background:var(--card)}
+.lv-lines:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.lv-pad{padding:14px}
+.lv-trunc{margin:10px 14px;font-family:-apple-system,'Segoe UI',sans-serif}
+.lv-l{display:grid;grid-template-columns:46px 96px 46px minmax(0,1fr);gap:0 10px;padding:0 14px 0 0}
+.lv-l:hover{background:var(--surface2)}
+.lv-n{color:var(--text2);text-align:right;user-select:none;-webkit-user-select:none;opacity:.7}
+.lv-t{color:var(--text2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lv-v{color:var(--text2);font-size:11px;white-space:nowrap}
+.lv-x{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.lv-l.w{background:var(--warn-bg)}
+.lv-l.w .lv-v,.lv-l.w .lv-x{color:var(--warn-fg)}
+.lv-l.w .lv-v{font-weight:700}
+.lv-l.e{background:var(--err-bg)}
+.lv-l.e .lv-v,.lv-l.e .lv-x{color:var(--err-fg)}
+.lv-l.e .lv-v{font-weight:700}
+.lv-l.ok .lv-v{color:var(--fg-green);font-weight:700}
+.lv-lines .lv-g{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;width:100%;padding:7px 14px;border:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-top:-1px;background:var(--surface2);color:var(--text);font:600 12.5px -apple-system,'Segoe UI',sans-serif;text-align:left;cursor:pointer;border-radius:0;position:sticky;top:0;z-index:1;box-shadow:none;min-height:0}
+.lv-lines .lv-g:hover{color:var(--heading);background:var(--line)}
+.lv-lines .lv-g:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.lv-g .chev{width:12px;color:var(--text2);font-size:11px}
+.lv-gid{font-family:Consolas,'Cascadia Mono',monospace;color:var(--text2);font-weight:400}
+.lv-gn{color:var(--heading)}
+.lv-gt{font-family:Consolas,'Cascadia Mono',monospace;font-size:11.5px;color:var(--text2);font-weight:400}
+.lv-ge{font-size:11.5px;font-weight:700}
+.lv-ge.w{color:var(--fg-amber)}
+.lv-ge.e{color:var(--fg-red)}
+.lv-gm{margin-left:auto;font-weight:400;font-size:12px;color:var(--text2);white-space:nowrap;font-variant-numeric:tabular-nums}
+mark.lv-hit{background:var(--info-bg);color:var(--info-fg);outline:1px solid var(--blue);border-radius:2px}
+@media (max-width:640px){.lv-l{grid-template-columns:34px minmax(0,1fr)}.lv-v{display:none}.lv-x{grid-column:2}.lv-search{width:100%}.lv-tools{width:100%}}
+<!--@pagecss-->
+/* (58b) The Screen panel (approved mockup nimbus-screen-panel.html): the newest picture large with its caption, the older ones as
+   thumbnails, and the full-size viewer. Rides in the client script to keep the page's html small. */
+.jb-scr{container:jbscr/inline-size}
+.jb-scr .card-body{display:grid;gap:14px}
+.jb-scr .jb-scrnote{margin:0;font-size:13px;color:var(--text2);padding:8px 12px;border-radius:8px;background:var(--surface2);border:1px solid var(--border)}
+.jb-scr .jb-scrmain{display:grid;gap:12px;min-width:0}
+.jb-scr .jb-shot{display:block;position:relative;width:100%;aspect-ratio:16/10;border-radius:10px;overflow:hidden;border:1px solid var(--border);background:#05070F;cursor:zoom-in;text-decoration:none}
+.jb-scr .jb-shot img{display:block;width:100%;height:100%;object-fit:contain}
+.jb-scr .jb-shot:hover{border-color:var(--blue)}
+.jb-scr .jb-shot:focus-visible,.jb-scr .jb-th:focus-visible{outline:2px solid var(--btn-pri-bg,var(--blue));outline-offset:2px}
+.jb-scr .jb-shot .zoom{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;font:600 12.5px 'Segoe UI',sans-serif;padding:5px 10px;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.14)}
+.jb-scr .jb-shot .zoom svg{width:14px;height:14px}
+.jb-scr .ld{background:linear-gradient(90deg,var(--surface2) 0%,color-mix(in srgb,var(--surface2) 70%,var(--text2)) 50%,var(--surface2) 100%);background-size:200% 100%;animation:jbsk 1.4s linear infinite}
+.jb-scr .ld img{opacity:0}
+.jb-scr .ld .zoom{display:none}
+@keyframes jbsk{from{background-position:200% 0}to{background-position:0 0}}
+@keyframes jbflash{0%{box-shadow:inset 0 0 0 0 transparent}30%{box-shadow:inset 0 0 0 3px var(--btn-pri-bg,var(--blue))}100%{box-shadow:inset 0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.jb-scr .ld,.jb-st.jb-flash{animation:none}}
+.jb-st.jb-flash{animation:jbflash 1.4s ease}
+.jb-scr .jb-shot.bad,.jb-scr .jb-th .tim.bad{cursor:default;background:var(--surface2)}
+.jb-scr .jb-broke{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:6px;padding:16px;text-align:center;color:var(--text2);font-size:13px}
+.jb-scr .jb-broke b{color:var(--heading);font:700 15px Bahnschrift,'Segoe UI',sans-serif}
+.jb-scr .jb-cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:start}
+.jb-scr .jb-cap .t1{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;font:700 16px Bahnschrift,'Segoe UI',sans-serif;color:var(--heading)}
+.jb-scr .jb-cap .t2{grid-column:1;font-size:13px;color:var(--text2)}
+.jb-scr .jb-cap .t3{grid-column:1;font-size:12px;color:color-mix(in srgb,var(--text2) 80%,var(--card));font-variant-numeric:tabular-nums}
+.jb-scr .jb-cap .ca{grid-column:2;grid-row:1/span 3;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.jb-scr .jb-cap .ca .nim-link{font-size:12.5px;white-space:nowrap}
+.jb-rp{display:inline-flex;align-items:center;gap:6px;font:700 11.5px/18px 'Segoe UI',sans-serif;padding:1px 9px;border-radius:999px;border:1px solid;white-space:nowrap;letter-spacing:0;text-transform:none}
+.jb-rp i,.jb-scr .jb-th .l1 i{width:7px;height:7px;border-radius:50%;flex:none;background:currentColor}
+.jb-rp.r-attention{color:var(--fg-red);border-color:color-mix(in srgb,var(--fg-red) 48%,transparent);background:color-mix(in srgb,var(--fg-red) 10%,transparent)}
+.jb-rp.r-stuck{color:var(--fg-amber);border-color:color-mix(in srgb,var(--fg-amber) 48%,transparent);background:color-mix(in srgb,var(--fg-amber) 12%,transparent)}
+.jb-rp.r-restart{color:var(--fg-violet);border-color:color-mix(in srgb,var(--fg-violet) 48%,transparent);background:color-mix(in srgb,var(--fg-violet) 11%,transparent)}
+.jb-scr .jb-older{display:grid;gap:8px;min-width:0;align-content:start}
+.jb-scr .jb-older .lb{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;font-size:12px;color:var(--text2)}
+.jb-scr .jb-older .lb b{font:700 12px Bahnschrift,'Segoe UI',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--text2)}
+.jb-scr .jb-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;list-style:none;margin:0;padding:0}
+.jb-scr .jb-th{display:grid;gap:5px;min-width:0;cursor:zoom-in;border-radius:10px;padding:4px;margin:-4px;color:var(--text);text-decoration:none}
+.jb-scr .jb-th:hover .tim{border-color:var(--blue)}
+.jb-scr .jb-th .tim{display:block;position:relative;width:100%;aspect-ratio:16/10;border-radius:8px;overflow:hidden;border:1px solid var(--border);background:#05070F}
+.jb-scr .jb-th .tim img{display:block;width:100%;height:100%;object-fit:cover}
+.jb-scr .jb-th .tim .jb-broke{font-size:12px;padding:6px}
+.jb-scr .jb-th .l1{font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.jb-scr .jb-th .l1 span{overflow:hidden;text-overflow:ellipsis}
+.jb-scr .jb-th .l2{font-size:12px;color:var(--text2);font-variant-numeric:tabular-nums}
+.jb-scr .jb-th .l1 i.r-attention{color:var(--fg-red)} .jb-scr .jb-th .l1 i.r-stuck{color:var(--fg-amber)} .jb-scr .jb-th .l1 i.r-restart{color:var(--fg-violet)}
+.jb-scr .jb-gone{margin:0;font-size:12px;color:var(--text2)}
+.jb-cam{display:inline-flex;align-items:center;gap:3px;margin-left:8px;font-size:11.5px;font-weight:600;color:var(--text2);vertical-align:1px}
+.jb-cam svg{width:13px;height:13px}
+@container jbscr (min-width:980px){.jb-scr .jb-scrgrid.two{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);gap:18px;align-items:start}
+  .jb-scr .jb-scrgrid:not(.two) .jb-scrmain{max-width:760px}}
+@container jbscr (max-width:720px){
+  .jb-scr .jb-cap{grid-template-columns:minmax(0,1fr)}
+  .jb-scr .jb-cap .ca{grid-column:1;grid-row:auto;justify-content:flex-start;margin-top:6px}}
+@container jbscr (max-width:560px){
+  .jb-scr .jb-thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .jb-scr .jb-shot .zoom{display:none}}
+/* The full-size viewer over the page: Previous and Next, Actual Size or Fit to Window, Open Original and Close; on a phone it
+   fills the screen with large Previous and Next buttons at the bottom. */
+.jb-vw{position:fixed;inset:0;z-index:2147483000;background:#030712;display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#E8F0FF}
+.jb-vw .top{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.jb-vw .tt{min-width:0;flex:1 1 280px}
+.jb-vw .tt b{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:700 16px Bahnschrift,'Segoe UI',sans-serif;color:#fff}
+.jb-vw .tt span.s{display:block;font-size:12.5px;color:rgba(255,255,255,.72)}
+.jb-vw .end{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.jb-vw .pos{font-size:12.5px;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums;padding:0 4px}
+.jb-vw .vb{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:5px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.10);color:#fff;font:600 13px 'Segoe UI',sans-serif;cursor:pointer;text-decoration:none;box-shadow:none;white-space:nowrap}
+.jb-vw .vb:hover{border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.16);text-decoration:none}
+.jb-vw .vb:focus-visible{outline:2px solid var(--btn-pri-bg,var(--blue));outline-offset:2px}
+.jb-vw .vb:disabled{opacity:.4;cursor:default}
+.jb-vw .vb svg{width:14px;height:14px}
+.jb-vw .vb.x{width:34px;padding:0;font-size:18px}
+.jb-vw .pic{min-height:0;overflow:auto;display:grid;place-items:center;padding:16px}
+.jb-vw .pic img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.jb-vw .pic.actual{place-items:start center}
+.jb-vw .pic.actual img{max-width:none;max-height:none}
+.jb-vw .bot{display:none}
+@media (max-width:600px){
+  .jb-vw .end .ph-hide{display:none}
+  .jb-vw .bot{display:flex;gap:8px;padding:10px 16px 14px;border-top:1px solid rgba(255,255,255,.12)}
+  .jb-vw .bot .vb{flex:1;padding:11px;font-size:14px}
+  .jb-vw .pic{padding:10px}}
+<!--@eval-->
+<g:evaluate var="jvar_nim" object="false">
+  var d = { api: '', job: null, error: '', admin: false };
+  try {
+    var U = IntuneImagingUtil;
+    d.admin = U.isNimbusAdmin();
+    var ws = new GlideRecord('sys_ws_definition');
+    ws.addQuery('service_id', 'nimbus');
+    ws.setLimit(1);
+    ws.query();
+    if (ws.next()) d.api = String(ws.getValue('base_uri')) + '/v1';
+    var ref = String(RP.getParameterValue('job') || '').replace(/[^A-Za-z0-9]/g, '').substring(0, 40);
+    var j = new GlideRecordSecure(U.TABLES.job);
+    var found = false;
+    if (ref) {
+      if (/^[0-9a-f]{32}$/.test(ref)) found = j.get(ref);
+      if (!found) {
+        j = new GlideRecordSecure(U.TABLES.job);
+        j.addQuery('u_number', ref.toUpperCase());
+        j.setLimit(1);
+        j.query();
+        found = j.next();
+      }
+    }
+    if (!ref) d.error = 'none';
+    else if (!found) d.error = 'missing';
+    else {
+      var snap = U.parseJson(j.getValue('u_plan_snapshot'), {}) || {};
+      var steps = [];
+      var sl = U.isArray(snap.steps) ? snap.steps : [];
+      for (var s = 0; s !== sl.length; s++) steps.push({ id: String(sl[s].id || ''), type: String(sl[s].type || ''), name: String(sl[s].name || ''), gate: sl[s].gate === undefined ? null : sl[s].gate });
+      var gate = [];
+      var gl = U.isArray(snap.gate) ? snap.gate : [];
+      for (var g = 0; g !== gl.length; g++) {
+        var gi = gl[g];
+        if (typeof gi === 'string') gate.push({ key: gi, text: gi, detail: '' });
+        else if (gi) gate.push({ key: String(gi.key || ''), text: String(gi.text || gi.key || ''), detail: String(gi.detail || '') });
+      }
+      d.job = { jobId: j.getUniqueValue(), jobNumber: String(j.getValue('u_number')), serial: String(j.getValue('u_serial') || ''),
+        deviceName: String(j.getValue('u_device_name') || ''), state: String(j.getValue('u_state') || ''), stateLabel: String(j.u_state.getDisplayValue() || ''),
+        source: String(j.getValue('u_source') || ''), sourceLabel: String(j.u_source.getDisplayValue() || ''),
+        sequence: String(j.u_sequence.getDisplayValue() || ''), version: String(j.u_sequence_version.u_version || ''),
+        finish: String(j.getValue('u_finish') || ''), owner: String(j.u_owner.getDisplayValue() || ''), requestedBy: String(j.u_requested_by.getDisplayValue() || ''),
+        ticket: String(j.getValue('u_ticket') || ''), site: String(j.getValue('u_site_code') || ''), lab: String(j.getValue('u_lab')) === '1' || String(j.getValue('u_lab')) === 'true',
+        percent: parseInt(j.getValue('u_percent'), 10) || 0, control: String(j.getValue('u_control') || 'none'), phase: String(j.getValue('u_phase') || ''),
+        lastMessage: String(j.getValue('u_last_message') || ''), imaging: (U.parseJson(j.getValue('u_facts'), {}) || {}).imaging || null,
+        intune: (U.parseJson(j.getValue('u_facts'), {}) || {}).intune || null, handoff: (U.parseJson(j.getValue('u_facts'), {}) || {}).handoff || null, software: (U.parseJson(j.getValue('u_facts'), {}) || {}).software || null, background: (U.parseJson(j.getValue('u_facts'), {}) || {}).background || null, cancelled: (U.parseJson(j.getValue('u_facts'), {}) || {}).cancelled || null,
+        personWait: (function () { try { return IntuneImagingProcessor.prototype.personWait.call(IntuneImagingProcessor.prototype, j); } catch (e) { return null; } })(), manufacturer: String(j.getValue('u_manufacturer') || ''), kind: (function () { try { var kf = U.parseJson(j.getValue('u_facts'), {}) || {}; return U.isArray(kf.chassisTypes) ? (kf.chassisTypes.length ? IntuneImagingInsights.deviceType(kf, j.getValue('u_manufacturer')) : '') : ''; } catch (e) { return ''; } })(), model: String(j.getValue('u_model') || ''), jobKind: String(j.getValue('u_job_kind') || '') === 'enroll' ? 'enroll' : String(j.getValue('u_job_kind') || '') === 'repair' ? 'repair' : 'image',
+        ip: String(j.getValue('u_ip') || ''), windows: String(j.u_windows_version.getDisplayValue() || ''), handover: String(j.u_handover.getDisplayValue() || ''),
+        created: String(j.getValue('sys_created_on') || ''), started: String(j.getValue('u_started') || ''), finished: String(j.getValue('u_finished') || ''),
+        steps: steps, gate: gate, events: [] };
+      d.job.sanitization = new IntuneImagingProcessor({ params: {}, query: {} }).sanitizationOf(j);
+      try { d.job.certificate = IntuneImagingProcessor.certificate(j, d.job.sanitization, 'save'); } catch (eC) { d.job.certificate = null; }
+      d.job.startedBy = IntuneImagingMenu.startedByText(j);
+      var ev = new GlideRecordSecure(U.TABLES.event);
+      ev.addQuery('u_job', j.getUniqueValue());
+      ev.orderBy('sys_created_on');
+      ev.orderBy('u_seq');
+      ev.setLimit(500);
+      ev.query();
+      while (ev.next()) {
+        d.job.events.push({ seq: ev.getValue('u_seq') === null ? null : parseInt(ev.getValue('u_seq'), 10), phase: String(ev.getValue('u_phase') || ''),
+          step: String(ev.getValue('u_step') || ''), status: String(ev.getValue('u_status') || ''),
+          percent: ev.getValue('u_percent') === null ? null : parseInt(ev.getValue('u_percent'), 10),
+          message: String(ev.getValue('u_message') || ''), received: String(ev.getValue('sys_created_on') || '') });
+      }
+    }
+  } catch (e) { d.error = 'server'; }
+  encodeURIComponent(JSON.stringify(d));
+</g:evaluate>
+<!--@body-->
+      <div class="ph">
+        <div class="ph-top">
+          <div class="ph-id">
+            <div class="ph-tile" id="jobKind" role="img" aria-label="Device">&#128187;</div>
+            <div class="ph-idtext"><div class="ph-eyebrow" id="jobEyebrow">Imaging job</div><h1 class="ph-title" id="jobTitle">Imaging Job</h1>
+              <div class="ph-sub" id="jobSub"></div></div>
+          </div>
+          <div class="ph-ctl" id="jobCtl"><a class="ph-btn" href="intune_imaging_jobs.do">&#128203; All Jobs</a></div>
+        </div>
+        <div class="jb-kpis" id="jobKpis"></div>
+      </div>
+      <script>window.NIM_DATA="${jvar_nim}";</script>
+      <div class="nim-wrap">
+        <div id="jobNote"></div>
+        <div id="jobBanner"></div>
+        <div id="jobScrTop"></div>
+        <div id="jobHw"></div>
+        <div id="jobWin"></div>
+        <div id="jobEnroll" style="display:none"></div>
+        <div id="jobMain" style="display:none">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Where the Time Went<span class="nim-sub" id="jobTimeSub"></span></span></div>
+            <div class="card-body"><div id="jobStrip"></div></div>
+          </div>
+          <div class="nim-grid">
+            <div class="nim-stack">
+            <div class="card" id="jobStepsCard">
+              <div class="card-header"><span class="card-title">Steps<span class="nim-sub" id="jobStepsSub"></span></span><span class="nim-act"><span class="nim-hint" id="jobLive"></span><button class="btn btn-secondary btn-sm" type="button" id="jobNotesBtn" aria-pressed="false">Show Notes Too</button></span></div>
+              <div id="jobSteps"></div>
+            </div>
+            <div id="jobScrEnd"><div class="card jb-scr" id="jobScrCard" style="display:none" aria-label="Screen">
+              <div class="card-header"><span class="card-title">Screen<span class="nim-sub">What the device showed. Newest first.</span></span><span class="nim-act"><span class="nim-hint" id="jobScrCnt"></span></span></div>
+              <div class="card-body" id="jobScr"></div>
+            </div></div>
+            </div>
+            <div class="nim-stack">
+              <div class="card">
+                <div class="card-header"><span class="card-title">Ready Check<span class="nim-sub" id="jobGateSub"></span></span></div>
+                <div class="card-body" id="jobGate"></div>
+              </div>
+              <div class="card" id="jobAfterCard" style="display:none">
+                <div class="card-header"><span class="card-title"><span id="jobAfterTitle">After Ready</span><span class="nim-sub" id="jobAfterSub"></span></span></div>
+                <div class="card-body" id="jobAfter"></div>
+              </div>
+              <div class="card">
+                <div class="card-header"><span class="card-title">Device</span></div>
+                <div class="card-body"><dl class="nim-kv" id="jobDevice"></dl></div>
+              </div>
+              <div class="card">
+                <div class="card-header"><span class="card-title">Owner and Request</span></div>
+                <div class="card-body"><dl class="nim-kv" id="jobOwner"></dl></div>
+              </div>
+              <div class="card" id="jobSwCard" style="display:none">
+                <div class="card-header"><span class="card-title">Software<span class="nim-sub">IntuneSync installs it after the device joins Intune</span></span><span class="nim-act" id="jobSwAct"></span></div>
+                <div class="card-body" id="jobSw"></div>
+              </div>
+              <div class="card" id="jobCertCard" style="display:none">
+                <div class="card-header"><span class="card-title">Certificate of Sanitization<span class="nim-sub">NIST SP 800-88 Rev. 1, for each drive</span></span><span class="nim-act"><button class="btn btn-secondary btn-sm" type="button" id="jobCertPrint">Print</button></span></div>
+                <div class="card-body" id="jobCert"></div>
+              </div>
+              <div class="card" id="jobLogsCard">
+                <div class="card-header"><span class="card-title">Logs<span class="nim-sub">Uploaded at every stage and whenever something fails</span></span><span class="nim-act"><button class="btn btn-secondary btn-sm" type="button" id="jobLogsReload">Refresh</button></span></div>
+                <div class="card-body" id="jobLogs"><p class="nim-hint" style="margin:0">Loading...</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card dx-card" id="dxCard" style="display:none">
+          <div class="card-header"><span class="card-title">Diagnostics<span class="nim-sub">For Nimbus Admins: drivers, network, time and the device's logs</span></span><span class="nim-act"><button class="btn btn-secondary btn-sm" type="button" id="dxReload">Refresh</button></span></div>
+          <div class="dx-tabs" role="tablist" id="dxTabs" aria-label="Diagnostics">
+            <button type="button" role="tab" data-tab="drivers" aria-selected="true">Drivers</button>
+            <button type="button" role="tab" data-tab="network" aria-selected="false" tabindex="-1">Network and Download</button>
+            <button type="button" role="tab" data-tab="time" aria-selected="false" tabindex="-1">Time per Step</button>
+            <button type="button" role="tab" data-tab="logs" aria-selected="false" tabindex="-1">Logs</button>
+          </div>
+          <div class="card-body" id="dxBody" role="tabpanel"></div>
+        </div>
+      </div>

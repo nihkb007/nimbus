@@ -1,0 +1,59 @@
+<!--@meta title="Task Sequences" role="x_intune_imaging_builder"-->
+<!--@css-->
+.ts-new{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+@media (max-width:900px){.ts-new{grid-template-columns:minmax(0,1fr)}}
+.ts-name{font-weight:700;color:var(--heading)}
+.data-table tbody tr{cursor:pointer}
+.ts-dim{opacity:.6}
+.data-table .ts-v{white-space:nowrap;width:1%}
+.data-table .ts-n{text-align:right;white-space:nowrap;width:1%;font-variant-numeric:tabular-nums}
+.nim-tools{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.nim-check{display:inline-flex;align-items:center;gap:8px;margin:0;cursor:pointer;user-select:none}
+.nim-tools .nim-check{min-height:40px}
+.nim-check input{margin:0;width:16px;height:16px;flex:none;cursor:pointer}
+.ts-hid{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;padding:10px 20px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text2)}
+<!--@eval-->
+<g:evaluate var="jvar_nim" object="false">
+  var d = { api: '' };
+  try {
+    var ws = new GlideRecord('sys_ws_definition');
+    ws.addQuery('service_id', 'nimbus');
+    ws.setLimit(1);
+    ws.query();
+    if (ws.next()) d.api = String(ws.getValue('base_uri')) + '/v1';
+  } catch (e) { d.api = ''; }
+  encodeURIComponent(JSON.stringify(d));
+</g:evaluate>
+<!--@body-->
+      <div class="ph">
+        <div class="ph-top">
+          <div class="ph-id">
+            <div class="ph-tile">&#129513;</div>
+            <div class="ph-idtext"><div class="ph-eyebrow">Imaging</div><h1 class="ph-title">Task Sequences</h1>
+              <div class="ph-sub">What a device does from wipe to sign-in. Approved versions are what technicians and devices run.</div></div>
+          </div>
+          <div class="ph-ctl"><button class="ph-btn" type="button" id="tsNewOpen">+ New Task Sequence</button></div>
+        </div>
+      </div>
+      <script>window.NIM_DATA="${jvar_nim}";</script>
+      <div class="nim-wrap">
+        <div id="tsNote"></div>
+        <div class="card" id="tsNewCard" style="display:none">
+          <div class="card-header"><span class="card-title">New Task Sequence<span class="nim-sub">Starts as a Draft from the proven Entra steps. Nothing runs until an admin approves it.</span></span></div>
+          <div class="card-body"><div class="ts-new">
+            <div class="nim-f" style="margin:0"><label class="nim-lbl" for="tsName">Name</label><input class="nim-in" id="tsName" maxlength="100" autocomplete="off" placeholder="For example: Windows 11 standard"/></div>
+            <div class="nim-f" style="margin:0"><label class="nim-lbl" for="tsFinish">Finishes As</label><select class="nim-in" id="tsFinish"><option value="">Pick one</option><option value="hybrid">Hybrid, domain joined (joins the domain and Entra)</option><option value="entra">Entra only (cloud, no domain)</option><option value="repair">Enrollment Repair (fixes a broken enrollment, nothing erased)</option></select><p class="nim-hint" style="margin:4px 0 0">Shown beside the name everywhere, and on the device menu. Hybrid needs the domain join account in Settings, Device Secrets.</p></div>
+            <div class="nim-row"><button class="btn btn-primary" type="button" id="tsCreate">Create and Open</button><button class="btn btn-secondary" type="button" id="tsNewCancel">Cancel</button></div>
+          </div>
+          <div class="nim-f" style="margin:12px 0 0"><label class="nim-lbl" for="tsDesc">Description (Shown on the Device Menu)</label><input class="nim-in" id="tsDesc" maxlength="1000" autocomplete="off"/></div>
+          </div>
+        </div>
+        <div class="nim-tools">
+          <label class="nim-hint nim-check" for="tsShowOff"><input type="checkbox" id="tsShowOff"/><span>Show turned-off sequences</span></label>
+          <span id="tsTest"></span>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">All Task Sequences<span class="nim-sub" id="tsCount"></span></span></div>
+          <div id="tsBody"><div class="card-body"><div class="nim-empty">Loading...</div></div></div>
+        </div>
+      </div>

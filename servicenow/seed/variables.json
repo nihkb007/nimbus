@@ -1,0 +1,19 @@
+{
+  "_doc": "Global task sequence variables (u_intune_img_variable), the first of the three levels (global, then the sequence version's u_variables, then the job's). Sent in every hello and claim response and merged into plan.variables. Empty value means not set (the device default applies). Created when missing; values on the instance are never overwritten. Variables are shown and logged: never put a secret in one.",
+  "records": [
+    { "u_name": "NimbusCompanyName", "u_type": "string", "u_value": "", "u_description": "Company name beside the wordmark on every splash screen; also the name on Windows' own first sign-in screen." },
+    { "u_name": "NimbusNotice", "u_type": "string", "u_value": "", "u_description": "The splash's line while imaging." },
+    { "u_name": "NimbusAttentionNotice", "u_type": "string", "u_value": "", "u_description": "The line on Needs attention." },
+    { "u_name": "NimbusSupportText", "u_type": "string", "u_value": "", "u_description": "Added after the Needs attention and Could not start lines, for example a Service Desk phone number." },
+    { "u_name": "NimbusReadyNotice", "u_type": "string", "u_value": "", "u_description": "The line on Ready." },
+    { "u_name": "NimbusGateNote", "u_type": "string", "u_value": "", "u_description": "The note under the ready check." },
+    { "u_name": "NimbusNextNote", "u_type": "string", "u_value": "", "u_description": "The note under What happens next (before the plan arrives)." },
+    { "u_name": "NimbusReadyCountdownSeconds", "u_type": "number", "u_value": "", "u_description": "Ready screen before the restart to the sign-in screen (default 10)." },
+    { "u_name": "NimbusRestartDelaySeconds", "u_type": "number", "u_value": "", "u_description": "Restarting into Windows screen before the boot image restarts (default 3)." },
+    { "u_name": "NimbusReadyWatchMinutes", "u_type": "number", "u_value": "", "u_description": "How long Windows may take to reach the sign-in screen before the job fails (default 120)." },
+    { "u_name": "NimbusAutoRetries", "u_type": "number", "u_value": "", "u_description": "How many times a failed step tries again by itself before the job asks for help (default 2; engine 0.13.2)." },
+    { "u_name": "NimbusAutoRetrySeconds", "u_type": "string", "u_value": "", "u_description": "Seconds to wait before each try again, comma separated (default 60,300; engine 0.13.2)." },
+    { "u_name": "NimbusSecondsPerWeight", "u_type": "number", "u_value": "", "u_description": "Starting pace for About N min left (default 7)." },
+    { "u_name": "NimbusPrefetch", "u_type": "boolean", "u_value": "", "u_description": "Download the driver pack while Windows applies (default true)." }
+  ]
+}

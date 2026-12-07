@@ -1,0 +1,100 @@
+<!--@meta title="Enrollment Package" role="x_intune_imaging_admin"-->
+<!--@css-->
+/* Imaging, Enrollment Package (HANDOFF 33a, 54, 82, docs/16-package-renewal.md): the package in use, its history and downloads, the SCCM reminder, renewing by hand, the Template and Renew Package. */
+.pk-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.pk-tab{font-weight:600;font-size:13px;border-radius:16px;padding:6px 14px;border:1px solid var(--border);background:var(--surface2);color:var(--text);cursor:pointer}
+.pk-tab.on{background:var(--blue);border-color:var(--blue);color:var(--card)}
+.pk-tab:focus-visible,.pk-tbl a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.pk-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.pk-grid{grid-template-columns:minmax(0,1fr)}}
+.pk-col{min-width:0}
+.pk-col .card{margin-bottom:16px;min-width:0}
+.pk-pad{padding:14px 16px}
+.pk-count{font-size:30px;font-weight:800;color:var(--heading);line-height:1.1;font-variant-numeric:tabular-nums}
+.pk-count small{font-size:13px;font-weight:600;color:var(--text2);margin-left:6px}
+.pk-bar{height:8px;border-radius:4px;background:var(--surface2);overflow:hidden;margin:12px 0 6px}
+.pk-bar i{display:block;height:100%;background:var(--fg-green);border-radius:4px}
+.pk-bar i.w{background:var(--fg-amber)}
+.pk-bar i.r{background:var(--fg-red)}
+.pk-kv{margin-top:14px;grid-template-columns:110px minmax(0,1fr)}
+.pk-acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pk-acts .nim-in{max-width:190px;margin:0}
+.pk-line{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pk-line span{flex:1 1 260px;min-width:0}
+.pk-p{font-size:13px;line-height:1.55;color:var(--text);margin:0 0 10px}
+.pk-scroll{overflow-x:auto}
+.pk-tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.pk-tbl th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+.pk-tbl td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+.pk-tbl tr:last-child td{border-bottom:0}
+.pk-sw{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;cursor:pointer}
+.pk-sw input{margin-top:3px;width:16px;height:16px;flex:0 0 auto}
+.pk-tick{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;margin-top:12px;cursor:pointer}
+.pk-tick input{margin-top:3px;width:16px;height:16px;flex:0 0 auto}
+.pk-upload{display:grid;gap:10px;margin-top:12px}
+.pk-upload .nim-in{max-width:none;margin:0}
+.pk-soon{margin-top:10px;font-size:12.5px;color:var(--text2);line-height:1.5}
+/* Renew Package (HANDOFF 54, 82): the four steps, the progress list, the sign-in hand-off; the Template's settings list. */
+.pk-flow{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pk-flow li{border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:12px;color:var(--text2);background:var(--card);min-width:0}
+.pk-flow li b{display:block;font-size:13px;color:var(--heading)}
+.pk-flow li.on{border-color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
+.pk-flow li.done{box-shadow:inset 0 3px 0 var(--fg-green)}
+.pk-flow li.x{border-color:var(--fg-red);box-shadow:inset 0 3px 0 var(--fg-red)}
+@media (max-width:640px){.pk-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pk-steps{list-style:none;margin:0;padding:0}
+.pk-steps li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--border)}
+.pk-steps li:last-child{border-bottom:0}
+.pk-steps li b{display:block;font-size:13.5px;color:var(--heading)}
+.pk-dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--surface2);color:var(--text2)}
+.pk-steps li.done .pk-dot{background:var(--ok-bg);color:var(--ok-fg)}
+.pk-steps li.run .pk-dot{background:var(--info-bg);color:var(--info-fg)}
+.pk-steps li.x .pk-dot{background:var(--err-bg);color:var(--err-fg)}
+.pk-m{display:block;font-size:13px;line-height:1.55;color:var(--text);margin-top:2px;overflow-wrap:anywhere}
+.pk-t{font-size:12px;color:var(--text2);white-space:nowrap}
+.pk-hand{margin-top:10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface2)}
+.pk-codeln{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pk-code{font-family:Consolas,'Cascadia Mono',monospace;font-size:24px;font-weight:800;letter-spacing:.12em;color:var(--heading);padding:4px 12px;border-radius:8px;background:var(--card);border:1px solid var(--border)}
+.pk-cd{display:block;font-weight:600;margin-top:4px}
+.pk-ms{display:inline-flex;align-items:center;gap:10px;padding:9px 16px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--heading);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.pk-ms i{display:grid;grid-template-columns:8px 8px;gap:2px}
+.pk-ms i b{width:8px;height:8px;display:block}
+.pk-ms i b:nth-child(1){background:#F25022}.pk-ms i b:nth-child(2){background:#7FBA00}.pk-ms i b:nth-child(3){background:#00A4EF}.pk-ms i b:nth-child(4){background:#FFB900}
+.pk-ms:focus-visible,.pk-steps a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.pk-ol{margin:0;padding-left:20px;font-size:13px;line-height:1.6}
+.pk-ol li{margin-bottom:6px}
+.pk-big{font-size:18px;color:var(--heading)}
+.pk-path{font-size:12.5px;color:var(--text);overflow-wrap:anywhere}
+.pk-val{font-family:Consolas,'Cascadia Mono',monospace;font-size:12.5px;overflow-wrap:anywhere}
+.pk-set td{min-width:0}
+.pk-form{display:grid;gap:6px}
+.pk-form .nim-hint{margin:0 0 8px}
+@media (max-width:600px){.pk-tbl.pk-cards thead{display:none}.pk-tbl.pk-cards tr{display:block;border-bottom:1px solid var(--border);padding:8px 0}.pk-tbl.pk-cards tr:last-child{border-bottom:0}.pk-tbl.pk-cards td{display:grid;grid-template-columns:84px minmax(0,1fr);gap:2px 10px;align-items:start;justify-items:start;border:0;padding:4px 12px}.pk-tbl.pk-cards td::before{content:attr(data-l);color:var(--text2);font-size:12px;font-weight:600;grid-column:1;grid-row:1 / span 4}}
+<!--@eval-->
+<g:evaluate var="jvar_nim" object="false">
+  var d = { api: '' };
+  try {
+    var ws = new GlideRecord('sys_ws_definition');
+    ws.addQuery('service_id', 'nimbus');
+    ws.setLimit(1);
+    ws.query();
+    if (ws.next()) d.api = String(ws.getValue('base_uri')) + '/v1';
+  } catch (e) { d.api = ''; }
+  encodeURIComponent(JSON.stringify(d));
+</g:evaluate>
+<!--@body-->
+      <script>window.NIM_DATA="${jvar_nim}";</script>
+      <div class="ph">
+        <div class="ph-top">
+          <div class="ph-id">
+            <div class="ph-tile">&#128230;</div>
+            <div class="ph-idtext"><div class="ph-eyebrow">Nimbus Admin</div><h1 class="ph-title">Enrollment Package</h1>
+              <div class="ph-sub">The package that joins devices to Entra and enrolls them in Intune during imaging. Nimbus tracks when it expires and warns you ahead of time.</div></div>
+          </div>
+          <div class="ph-ctl"><button class="ph-btn nim-noapp" type="button" id="pkDownload" disabled="disabled">&#11015; Download Package</button><button class="ph-btn" type="button" id="pkRenew" disabled="disabled">Renew Package</button><button class="ph-btn" type="button" id="pkRefresh">&#8635; Refresh</button></div>
+        </div>
+      </div>
+      <div class="nim-wrap">
+        <div id="pkNote"></div>
+        <div id="pkBody"><div class="nim-empty">Loading the enrollment package...</div></div>
+      </div>

@@ -1,0 +1,48 @@
+{
+  "version": "0.14.41",
+  "bootstrap": "0.9.25",
+  "features": [
+    "driverpack-pending",
+    "driverpack-msi",
+    "offline-domain-join",
+    "all-disks",
+    "windows-update",
+    "secure-erase",
+    "power-off",
+    "windows-image",
+    "office-install",
+    "intune-app",
+    "secure-client",
+    "first-sign-in-connect",
+    "recovery-loader", "http-boot-entry",
+    "dashboard"
+  ],
+  "entry": "Invoke-NimbusEngine.ps1",
+  "files": [
+    "Invoke-NimbusEngine.ps1",
+    "NimbusSteps.psm1",
+    "Invoke-NimbusFirstBoot.ps1",
+    "Invoke-NimbusReadyWatch.ps1",
+    "Send-NimbusSetupBeacon.ps1",
+    "Start-NimbusDashboard.ps1",
+    "Splash/Show-NimbusSplash.ps1",
+    "Splash/NimbusQr.psm1",
+    "Splash/NimbusMenu.ps1",
+    "Splash/NimbusConnect.ps1",
+    "Splash/NimbusDashboard.ps1",
+    "Bootstrap/Start-Nimbus.ps1",
+    "nimbus-lockscreen.jpg",
+    "nimbus-wallpaper.jpg",
+    "curl.bin",
+    "innoextract-win64.zip",
+    "Sbl/SblFirstLogon.Common.ps1",
+    "Sbl/Invoke-SblFirstLogonCleanup.ps1",
+    "ipxe/shimx64.efi",
+    "ipxe/ipxe.efi"
+  ],
+  "sources": {
+    "Splash/": "../boot/splash/",
+    "Bootstrap/": "../boot/bootstrap/",
+    "Sbl/": "../packages/sbl-first-logon/"
+  }
+}

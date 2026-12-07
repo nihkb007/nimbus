@@ -1,0 +1,80 @@
+[
+  {
+    "type": "facts",
+    "name": "Collect device facts",
+    "params": {},
+    "continueOnError": false,
+    "id": "s1"
+  },
+  {
+    "type": "partition",
+    "name": "Partition the disk",
+    "params": {},
+    "continueOnError": false,
+    "id": "s2"
+  },
+  {
+    "type": "windows-apply",
+    "name": "Apply Windows",
+    "params": {},
+    "continueOnError": false,
+    "id": "s3"
+  },
+  {
+    "type": "drivers",
+    "name": "Add drivers",
+    "params": {},
+    "continueOnError": false,
+    "id": "s4"
+  },
+  {
+    "type": "unattend",
+    "name": "Name and language (OOBE left on)",
+    "params": {
+      "skipOobe": false
+    },
+    "continueOnError": false,
+    "id": "s5"
+  },
+  {
+    "type": "stage-firstboot",
+    "name": "Stage first boot",
+    "params": {},
+    "continueOnError": false,
+    "id": "s6"
+  },
+  {
+    "type": "restart",
+    "name": "Restart into Windows",
+    "params": {},
+    "continueOnError": false,
+    "id": "s7"
+  },
+  {
+    "name": "Set the local admin",
+    "type": "local-admin",
+    "continueOnError": false,
+    "params": {
+      "secret": "localadmin",
+      "account": "LocalAdmin"
+    },
+    "phase": "firstboot",
+    "id": "s8"
+  },
+  {
+    "name": "Ready gate",
+    "type": "gate",
+    "continueOnError": false,
+    "params": {},
+    "phase": "firstboot",
+    "id": "s9"
+  },
+  {
+    "name": "Upload logs",
+    "type": "log-upload",
+    "continueOnError": true,
+    "params": {},
+    "phase": "firstboot",
+    "id": "s10"
+  }
+]

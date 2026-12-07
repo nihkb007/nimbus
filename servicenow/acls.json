@@ -1,0 +1,54 @@
+{
+  "_doc": "Every Nimbus ACL: table rows, a few fields, and the technician REST resources. Every one names Nimbus roles only and has admin_overrides false, so a ServiceNow admin without a Nimbus role is denied like anyone else. Role keys: tech = x_intune_imaging, builder = x_intune_imaging_builder, admin = x_intune_imaging_admin (the admin role contains both others, so it passes every tech and builder ACL). An operation's value is a role key, a list of role keys (any one passes), \"deny\", or { roles, script } where script names an entry in scripts (the ACL then also needs that script to answer true). deny = nobody: the admin role plus the script answer = false, for rows only server code writes (timeline, secret releases, token hashes). What only an admin may do with a value (approve or retire a version, change the boot media state) is enforced by the business rule business_rules/roleLimits.js, because an ACL cannot see the new value. Device resources never rely on ACLs: they run as guest through server-side GlideRecord and check the contract's tokens in IntuneImagingProcessor. The ACLs ship in the add-on update set (tools/nim_build_updateset.js); nim_push only checks them.",
+  "roles": { "tech": "x_intune_imaging", "builder": "x_intune_imaging_builder", "admin": "x_intune_imaging_admin" },
+  "deny": { "role": "admin", "script": "answer = false;" },
+  "scripts": {
+    "versionOpen": "// Builders edit a task sequence version only while it is Draft or Awaiting approval; Nimbus Admins edit any (roleLimits.js and the frozen rule still apply).\nanswer = (function () {\n    var s = String(current.getValue('u_state') || 'draft');\n    return s === 'draft' || s === 'awaiting_approval' || IntuneImagingUtil.isNimbusAdmin();\n})();",
+    "windowsOpen": "// Builders edit a Windows version only while it is New or Testing; Nimbus Admins edit any.\nanswer = (function () {\n    var s = String(current.getValue('u_status') || 'new');\n    return s === 'new' || s === 'testing' || IntuneImagingUtil.isNimbusAdmin();\n})();",
+    "mediaNotCurrent": "// Builders edit media details except on the Current row; Nimbus Admins edit any.\nanswer = (function () {\n    return String(current.getValue('u_state') || '') !== 'current' || IntuneImagingUtil.isNimbusAdmin();\n})();"
+  },
+  "tables": {
+    "u_intune_img_job":              { "read": "tech", "write": "admin", "create": "admin", "delete": "admin" },
+    "u_intune_img_job_event":        { "read": "tech", "write": "deny", "create": "deny", "delete": "deny" },
+    "u_intune_img_secret_release":   { "read": "tech", "write": "deny", "create": "deny", "delete": "deny" },
+    "u_intune_img_assignment":       { "read": "tech", "write": "admin", "create": "admin", "delete": "admin" },
+    "u_intune_img_claim":            { "read": "tech", "write": "admin", "create": "admin", "delete": "admin" },
+    "u_intune_img_sequence":         { "read": ["tech", "builder"], "write": "builder", "create": "builder", "delete": "admin" },
+    "u_intune_img_sequence_version": { "read": ["tech", "builder"], "write": { "roles": "builder", "script": "versionOpen" }, "create": "builder", "delete": "admin" },
+    "u_intune_img_windows_version":  { "read": ["tech", "builder"], "write": { "roles": "builder", "script": "windowsOpen" }, "create": "builder", "delete": "admin" },
+    "u_intune_img_driver_pack":      { "read": ["tech", "builder"], "write": "builder", "create": "builder", "delete": "admin" },
+    "u_intune_img_site":             { "read": "tech", "write": "admin", "create": "admin", "delete": "admin" },
+    "u_intune_img_access":           { "read": "tech", "write": "admin", "create": "admin", "delete": "admin" },
+    "u_intune_img_agent":            { "read": "tech", "write": "admin", "create": "admin", "delete": "admin" },
+    "u_intune_img_error_note":       { "read": "tech", "write": "admin", "create": "admin", "delete": "deny" },
+    "u_intune_img_dashboard":        { "read": ["tech", "builder"], "write": "admin", "create": "admin", "delete": "deny" },
+    "u_intune_img_batch":            { "read": "tech", "write": "admin", "create": "admin", "delete": "deny" },
+    "u_intune_img_model_rule":       { "read": "tech", "write": "admin", "create": "deny", "delete": "deny" },
+    "u_intune_img_media":            { "read": ["tech", "builder"], "write": { "roles": "builder", "script": "mediaNotCurrent" }, "create": "builder", "delete": "admin" },
+    "u_intune_img_setting":          { "read": ["tech", "builder"], "write": "admin", "create": "admin", "delete": "admin" },
+    "u_intune_img_variable":         { "read": ["tech", "builder"], "write": "builder", "create": "builder", "delete": "admin" },
+    "u_intune_img_credential":       { "read": "admin", "write": "admin", "create": "admin", "delete": "admin" }
+  },
+  "fields": {
+    "u_intune_img_credential.u_value":    { "read": "deny", "write": "admin" },
+    "u_intune_img_job.u_token_hash":      { "read": "admin", "write": "deny" },
+    "u_intune_img_job.u_token_expires":   { "write": "deny" },
+    "u_intune_img_job.u_released_secrets": { "write": "deny" },
+    "u_intune_img_job.u_plan_snapshot":   { "write": "deny" },
+    "u_intune_img_claim.u_code_hash":     { "read": "admin", "write": "deny" },
+    "u_intune_img_claim.u_token_hash":    { "read": "admin", "write": "deny" },
+    "u_intune_img_agent.u_secret_hash":   { "read": "admin", "write": "deny" },
+    "u_intune_img_access.u_code_hash":    { "read": "deny", "write": "deny" },
+    "u_intune_img_access.u_code_copy":    { "read": "deny", "write": "deny" },
+    "u_intune_img_access.u_vendor_email": { "read": "admin" },
+    "u_intune_img_access.u_vendor_phone": { "read": "admin" },
+    "u_intune_img_sequence.u_current_version":       { "write": "admin" },
+    "u_intune_img_sequence.u_lab":                   { "write": "admin" },
+    "u_intune_img_sequence_version.u_approved_by":   { "write": "admin" },
+    "u_intune_img_sequence_version.u_approved_on":   { "write": "admin" },
+    "u_intune_img_media.u_state":                    { "write": "admin" }
+  },
+  "rest": {
+    "Nimbus technician API": { "execute": "tech", "resources": ["techAssign", "batchCheck", "batchExcel", "batchCreate", "batchList", "batchGet", "batchCancel", "batchCancelOne", "techClaims", "techClaim", "techUnlock", "techJob", "techControl", "techCancel", "techLogs", "adminSettings", "adminSave", "adminExport", "adminImport", "adminTechPassword", "adminDomainTest", "adminDomainTestGet", "adminCredential", "adminPackage", "adminPackageSccm", "adminPackageFile", "renewTemplate", "renewGet", "renewStart", "renewSignIn", "renewCancel", "renewRetest", "adminAzureTest", "adminServerLinks", "adminSigningTest", "mediaList", "mediaBuild", "mediaEngine", "mediaState", "mediaDownload", "mediaDiagnostics", "mediaDiagnosticsGet", "mediaServerUpdate", "statusGet", "insightsGet","insightsAzureRetry", "insightsErrors", "insightsErrorNote", "mediaServerLinks", "mediaServerKey", "adminSites", "adminSiteSave", "adminSitesImport", "adminSiteDelete", "adminAccess", "adminAccessGrant", "adminAccessRemove", "adminPeople", "adminLocations", "adminNamingTest", "adminSubnetSuggestions", "adminSubnetAdd", "adminSubnetDismiss", "adminSubnetRestore", "adminModelRules", "adminModelRuleState", "pinMine", "pinSet", "pinCode", "pinList", "pinReset", "pinMyCode", "pinShowCode", "pinNewCode", "pinCodes", "pinCodeReset", "pinCodeOff", "pinCodeOn", "pinVendorAdd", "pinVendorCode", "seqList", "seqCreate", "seqGet", "seqUpdate", "seqNewVersion", "seqSaveVersion", "seqVersionState", "contentList", "contentWindowsSave", "contentDriverSave", "contentFileNew", "contentFilePublish", "contentFilePartsPublish", "contentFilePartsContinue", "contentStepSave", "contentWindowsSync", "contentWindowsBuild", "startCode", "startDevices", "startOptions", "startLive", "startSoftware", "startJobSoftware", "diagJob", "diagLogs", "diagLogRead", "diagTechLogRead", "diagLogLink", "appMe", "appJobs", "appBrief", "appNotes", "appNotesRead", "appDashboard", "enrollCode", "dashList", "dashSave"] }
+  }
+}

@@ -1,0 +1,1521 @@
+[
+    {
+    "version": "0.1.163",
+    "date": "2026-12-05",
+    "title": "Ready for the Prod move as a hot swap: a Prod server and a dev server side by side, and the Azure Boot site's device files only ever Prod's once Prod takes them (new)",
+    "changes": [
+      "Azure Boot site: nothing changes until Prod takes it over. The first prod boot image made Current goes to the files devices' firmware links boot (boot/2023 and boot/2011, the same links as always) and marks the site as Prod's. From then on, a boot image for any other environment goes to its own folder (such as boot/dev/2023) and never replaces what devices boot. Until then, dev's Current boot image goes there as before, so imaging carries on unchanged.",
+      "Rollback for the cutover: Restore-NimbusBootSite -Version <x.y.z> -Environment <name>, run on a Nimbus Server as an administrator, puts a boot image already in the boot media container back on the files devices boot and makes it their owner. The next prod boot image made Current takes them back.",
+      "New server role, set once on each server with Set-NimbusServerRole: a dev server never builds or publishes a prod boot image, and never touches the files devices boot, whatever its ServiceNow asks. A Prod server builds and publishes prod boot images only. The role shows in the server's status for ServiceNow.",
+      "A Prod server can be pinned to its own ServiceNow instance: it then runs only requests that name that instance, so a clone of Prod that kept the signing key cannot drive it. Each request must carry the instance it came from.",
+      "Updates by channel: a dev server installs every release (server-v); a Prod server installs only releases promoted to Prod after the dev server ran them (prod-server-v, new Promote-NimbusServer.ps1). Update Server in Prod also installs only promoted releases.",
+      "Engines: an engine version already in the media container with exactly this server's files (every file's SHA-256 and size) is registered as it is instead of being refused, and nothing is uploaded. Once the dev server has published and proven an engine, Prod registers the very same files. One with different files is still refused.",
+      "Requests: Setup refuses a requests container that another Nimbus Server uses for a different ServiceNow, and says to give each ServiceNow instance its own. If two instances share one anyway, a server leaves a request it cannot verify alone when another server there trusts a different ServiceNow, instead of answering it as failed (which would cancel it for the server it was meant for), and new links still work."
+    ]
+    },
+    {
+    "version": "0.1.162",
+    "date": "2026-12-05",
+    "title": "The Microsoft Entra join waits for the network, and the start screen shows the join as waiting until it is confirmed (fixes)",
+    "changes": [
+      "Engine 0.14.41: at first boot, the Microsoft Entra join (the enrollment package) now waits for the network, up to 10 minutes (NimbusJoinNetworkMinutes), before each of its 3 tries. With no network, each try used to wait about 3 minutes for Windows' provisioning tool to give up and then report \"did not apply\". Windows still finished the join by itself once the network was back: in the lab, with the cable out for 20 minutes, all 3 tries reported failed and the ready check then found the device joined (IMG0001499). The timeline now says plainly that it is waiting for the network.",
+      "Engine 0.14.41: the enrollment package now stays on the device until the ready check sees the join, as a fallback. If Windows has not finished the join by then, the ready check applies the package again, and so does IT's Retry. The package holds the enrollment token, so it is removed as soon as the join is confirmed, at Ready, and when a job is cancelled or stopped.",
+      "Engine 0.14.41: the timeline milestone \"Windows finished its own setup\" is sent even when ServiceNow cannot be reached at that moment. It is held and sent once the network is back; before, it was lost (IMG0001496).",
+      "Engine 0.14.41: the start screen no longer ticks \"Joined to Microsoft Entra\" as soon as the boot image has prepared the join. It now shows that row as waiting until the ready check confirms the join at first boot (seen on IMG0001497)."
+    ]
+  },    {
+    "version": "0.1.161",
+    "date": "2026-12-05",
+    "title": "A ConfigMgr client cut short by a restart after Ready is installed again; a Windows download rides out a brief range error (fixes)",
+    "changes": [
+      "Engine 0.14.40: when a device restarts in the minutes after Ready while the ConfigMgr client installs in the background (a power cut, a user restarting it), the ready watch now runs the client's install once more and reports how it ended. In 0.14.39 it saw the client's files, took them as installed and said so with \"the CcmExec service is not installed\", leaving the device without a working client until ConfigMgr's own client push came (found in the lab, IMG0001492).",
+      "Engine 0.14.40: only the ConfigMgr client is affected, and only when no ccmsetup is running, so a client push in progress is still waited for as before.",
+      "Engine 0.14.40: a Windows download whose host answers one piece \"416 Range Not Satisfiable\" for a moment tries that piece again instead of giving up on the fast download. In the lab Microsoft's host did that once during a network blip, and the device lost about 4 minutes falling back and trying the step again (IMG0001493)."
+    ]
+  },    {
+    "version": "0.1.160",
+    "date": "2026-12-05",
+    "title": "The ready watch carries on after a restart that comes after Ready (fix)",
+    "changes": [
+      "Engine 0.14.39: when a device restarts after Ready (a power cut, a user restarting it) while the ready watch still waits for the ConfigMgr client and the first check-in, the watch starts again and finishes. In 0.14.38 it waited on the session Windows setup had signed out of, which after a restart is the sign-in screen's own, so ServiceNow never heard whether the client installed and would later have said Windows setup did not finish (found in the lab, IMG0001488).",
+      "Engine 0.14.39: ServiceNow gets one Ready only. A watch started again by a restart says \"The device restarted N minutes after Ready; the ready watch carries on (Ready stands)\" and counts its waits from the first Ready."
+    ]
+  },    {
+    "version": "0.1.159",
+    "date": "2026-12-05",
+    "title": "Says whether this server can renew the enrollment package",
+    "changes": [
+      "The server's status in ServiceNow now says whether it can renew the enrollment package (packageBuild), so the Enrollment Package page can say why Renew Package is still off. Renewals themselves are not built yet, so it always says not ready for now.",
+      "It names what is missing on this server: Windows Configuration Designer (the Windows ADK's \"Imaging And Configuration Designer\" feature), or its version when it is installed."
+    ]
+  },
+    {
+    "version": "0.1.158",
+    "date": "2026-12-05",
+    "title": "A job cancelled in ServiceNow stops while it images (fix)",
+    "changes": [
+      "Engine 0.14.38: the check added in 0.14.37 now reads ServiceNow's answer the way every other call does, so a job cancelled in ServiceNow while the device images (Cancel One, or Cancel Batch with Stop Running) stops within a minute and says \"This job was cancelled in ServiceNow\". In 0.14.37 it never saw the cancel and the device imaged on, as before (found in the lab batch test BAT0000009).",
+      "Engine 0.14.38: the boot image's log says how many times the device asked ServiceNow during the steps and what it last heard.",
+      "Engine 0.14.38: the offline stick's question to ServiceNow reads its answer the same way, ready for when ServiceNow answers it."
+    ]
+  },
+    {
+    "version": "0.1.157",
+    "date": "2026-12-04",
+    "title": "Windows from a Nimbus Offline stick (device side)",
+    "changes": [
+      "Engine 0.14.37 (offline media plan, milestone M2): when a Nimbus Offline stick or DVD is in the device (the Nimbus Offline folder with its offline.json), Apply Windows asks ServiceNow whether this job may use it, copies Windows from it in its 2 GB pieces, checks every piece and then the whole file against the job's own plan, and says \"You can remove the USB stick now.\" A piece that is missing or does not match downloads from Microsoft as usual; nothing changes for devices without such a stick.",
+      "Engine 0.14.37: when Windows comes from the stick, the driver pack starts downloading before the copy (the network is idle then), and the Apply Windows event says how much came from the stick and how much was downloaded.",
+      "Start screens 0.9.25: the \"This device already has a job\" card names every open job Start Over ends (\"IMG0001380 and IMG0001379 are both cancelled and say why\"), shows the task sequence, and for a job scheduled in ServiceNow says who scheduled it and that its site, owner, ticket and software carry over.",
+      "Start screens 0.9.25: the device menu lights the default task sequence set in ServiceNow (Settings, Boot Menu), unless the device's model has a recommended one or the bench's last sequence names another.",
+      "Start screens 0.9.25: a device in a technician's batch says so on its assigned screen: \"Batch for a technician\", \"Device 2 of 3\", and the batch number with the technician whose name it runs under. The \"Scheduled for This Device\" card shows a Batch row (\"BAT0000005, device 2 of 3\").",
+      "Engine 0.14.37: a job cancelled in ServiceNow while the device images in the boot image (Cancel One, or Cancel Batch with Stop Running) now stops within a minute instead of at its next wait: the device asks ServiceNow every 60 seconds during the steps, stops the running download or install, says \"This job was cancelled in ServiceNow\" and restarts into Nimbus. Only ServiceNow's own cancelled answer does this; a refused or missed call never stops a job."
+    ]
+  },
+{
+    "version": "0.1.156",
+    "date": "2026-12-03",
+    "title": "Builds no longer keep live jobs waiting",
+    "changes": [
+      "Nimbus Server 0.1.156: a boot image build (20 to 40 minutes) and a Windows image build (an hour or more) now run beside the server's request loop instead of inside it. Until now, a live job's Active Directory check, domain join file or driver pack waited until the build finished; now they are answered as usual while the build runs.",
+      "Nimbus Server 0.1.156: while a build runs, ServiceNow shows it as the server's current work, and the server does not update itself until the build ends (an update restarts the service). If the service stops mid-build, the build is answered as interrupted at the next start, so it can be asked for again."
+    ]
+  },
+  {
+    "version": "0.1.155",
+    "date": "2026-12-02",
+    "title": "A job scheduled for a device starts in one key",
+    "changes": [
+      "Start screens 0.9.24 (engine 0.14.36): when a job is scheduled for a device, the tech code screen says so in an amber box, and after the tech code the menu shows it first as Scheduled for This Device: the task sequence, who scheduled it, its name, owner, ticket and software, and that starting it erases the drives. One Enter starts that same job; Down goes to the full list.",
+      "Start screens 0.9.24: when the tech code cannot start the scheduled job (for example a code limited to another site), the card says ServiceNow's reason and the full list is selected instead.",
+      "Start screens 0.9.24: the tech code screen's bottom line no longer says \"Nothing changes on this device\" over a waiting job. Until now that line hid ServiceNow's \"A job is waiting for this device\" (IMG0001435 waited all night at DAL).",
+      "Start screens 0.9.24: the device's log says whether a job was waiting and which job was scheduled, so a case like IMG0001435 can be read from the log."
+    ]
+  },
+  {
+    "version": "0.1.154",
+    "date": "2026-12-01",
+    "title": "The ConfigMgr service is reported as it really is",
+    "changes": [
+      "Engine 0.14.35: after the ConfigMgr client installs, its service is read again once machine policy and discovery have been asked for, and started if it is still not running. The client restarts its own service right after install, and IMG0001441 was reported \"CcmExec stopped\" from a look taken during that restart, although machine policy was then asked for through the running service.",
+      "Engine 0.14.35 includes 0.14.34 (server 0.1.153): discovery by either of the client's two discovery schedules."
+    ]
+  },
+  {
+    "version": "0.1.153",
+    "date": "2026-12-01",
+    "title": "ConfigMgr discovery by either of its schedules",
+    "changes": [
+      "Engine 0.14.34: after the ConfigMgr client installs, its discovery is asked for by the Discovery Data Collection Cycle when the client does not offer the Data Discovery Record schedule. A client just installed answered the first one with \"Not found\" for the full 3 minutes on a real device (IMG0001435), so discovery was never asked for. The device now reports which schedule the client took.",
+      "Confirmed on a real device: with engine 0.14.33 the ConfigMgr client installed by itself 3 minutes after Ready (IMG0001435), where three devices the day before had it cut short by the last restart."
+    ]
+  },
+  {
+    "version": "0.1.152",
+    "date": "2026-11-30",
+    "title": "The ConfigMgr client installs after the last restart",
+    "changes": [
+      "Engine 0.14.33: the ConfigMgr client now starts installing as soon as setup has finished with its last restart, instead of just before it. On three of four Hybrid devices on November 30 (Dell Pro 5 14) that restart, which finishes the domain join, came about a minute after the install began and cut it short, so the job page said it was not installed.",
+      "Engine 0.14.33: when ConfigMgr's own client push from the site server takes over the install, Nimbus now waits for it (up to 20 minutes) and reports the client by what is on the device, saying the push finished it. Before, it reported the client missing while the push was still installing it.",
+      "Engine 0.14.33: when the client does not install, the job page now gives the real reason (a restart cut it short, the client push took over, or the client's own installer failed) instead of a start-up message every install writes.",
+      "Engine 0.14.33: after the client installs, its discovery is asked for again for up to 3 minutes, since right after install the client often answers that it is not ready yet."
+    ]
+  },
+  {
+    "version": "0.1.151",
+    "date": "2026-11-20",
+    "title": "Slow sites take longer instead of stopping for IT",
+    "changes": [
+      "Engine 0.14.32: a download that keeps getting further (the timeline says how much is kept) keeps trying by itself instead of stopping for IT after its usual three tries, up to six more tries; one that is stuck still stops as before. With 0.14.31 keeping the pieces, a site like MEX (about 0.3 MB/s) now finishes a big package such as the 786 MB ConfigMgr client by itself.",
+      "Engine 0.14.32: inside one try, a piece of a big download whose connection keeps dropping but brings data each time carries on to the end; only a piece that gets nothing at all gives up. At MEX every try used to end at about 70% this way.",
+      "Engine 0.14.32: when an app's download went on from pieces an earlier try kept, its line on the timeline says so."
+    ]
+  },
+  {
+    "version": "0.1.150",
+    "date": "2026-11-20",
+    "title": "Big app downloads finish at slow sites; learned driver problems checked",
+    "changes": [
+      "Engine 0.14.31: a big app package (the ConfigMgr client is 786 MB) now goes on from where a failed try stopped, also from what the boot image fetched ahead, instead of starting from zero on every try. At a slow site (IMG0001418 at MEX got about 0.3 MB/s from Azure) each try used to end at about the same point, so all three failed and the job stopped for IT.",
+      "Engine 0.14.31: when a model has driver problems learned from earlier jobs, the drivers step in Windows says for each one whether it is still missing a driver, fixed now, or not on this device, so ServiceNow sees when a problem goes away (for example after the maker updates its driver pack) and the model page stays true."
+    ]
+  },
+  {
+    "version": "0.1.149",
+    "date": "2026-11-20",
+    "title": "The office check finds the domain controller again",
+    "changes": [
+      "Start screens 0.9.23 (engine 0.14.30): the check that tells ServiceNow a device is on the company network now finds a domain controller. The boot image has no nslookup, so until now every device said it found none; it now asks the network's DNS server itself, also for the domain above an office's own DNS name, in well under a second.",
+      "Start screens 0.9.23: after going back before the wipe, the note on the menu carries the approved design's green mark."
+    ]
+  },
+  {
+    "version": "0.1.148",
+    "date": "2026-11-20",
+    "title": "Going back before the wipe, only where it can",
+    "changes": [
+      "Engine 0.14.29 and start screens 0.9.22 (in place of 0.14.28, which was never made live): B before the wipe is offered only for a job picked at the device's own menu, where going back gives the tech the picks to change. A job IT assigned, a claim from a phone, a device picking its job up after a restart, or an older USB stick never shows it, so B can never leave a device somewhere it cannot go back from."
+    ]
+  },
+  {
+    "version": "0.1.147",
+    "date": "2026-11-20",
+    "title": "Start over and go back before the wipe, made easy for the tech",
+    "changes": [
+      "Start screens 0.9.21: a device that already has a job says so on the menu (\"This device already has a job\", with its number, sequence, state and how long ago) and offers Start Over, so a tech who picked wrong can redo it in one press instead of asking IT (Nick: \"he picked wrong and needed to redo it\").",
+      "Engine 0.14.28 and start screens 0.9.21: until the erase starts, the job screen shows the name, site and sequence picked with a bar that runs out as the erase comes, and B goes back to the menu with them filled in, so one wrong pick is fixed in seconds. Nothing is erased, the logs still go to ServiceNow and the timeline says \"Changed at the device before the wipe\" (Nick: \"i think he picked wrong name\").",
+      "Engine 0.14.28: a stuck step is always reported before the device restarts by itself, and a sequence's own report time wins over the default.",
+      "Engine 0.14.28: the picture taken when a device stops for IT now waits for the Needs attention screen to be drawn, so it shows what the tech sees.",
+      "Start screens 0.9.21: after restarting by itself, the device numbers its events after the ones ServiceNow already has, so none are lost (once ServiceNow sends the number)."
+    ]
+  },
+  {
+    "version": "0.1.146",
+    "date": "2026-11-20",
+    "title": "See the device's screen from ServiceNow, and smarter BIOS settings",
+    "changes": [
+      "Engine 0.14.27: a picture of the device's screen goes to its job in ServiceNow when it stops for IT (in the boot image and in Windows) and when a step is stuck, stored on the job itself, with no Azure cost (Nick: \"it needs to be beautifully stored in servicenow\"). The device takes it where the screen is, so a Windows error box over the Nimbus screen shows too. At most one a minute, never holding the device up.",
+      "Engine 0.14.27: a step stuck for the time set in Settings (Frozen Steps, off unless switched on) restarts the device by itself, once per step per job, after a picture and a line on the timeline; ServiceNow hands the same job back after the restart.",
+      "Engine 0.14.27: BIOS settings learned for each model: a setting a past job of this model refused is left out up front, and the timeline names the rule and the job it was learned from (Nick: \"Smart systems are the future\")."
+    ]
+  },
+  {
+    "version": "0.1.145",
+    "date": "2026-11-20",
+    "title": "Device health, read after Ready so imaging never pays for it",
+    "changes": [
+      "Engine 0.14.26 (in place of 0.14.24 and 0.14.25, which were never made live): disk and battery health is read right after Ready, in Windows, and comes as its own line on the timeline (\"Device health: disk wear 12%; battery health 55%; ...\"). Measured on the lab proofs, reading it in the boot image made the first step 3 to 4 seconds longer even on its own thread (IMG0001393, 1394: 7 and 8 s against 3 to 5 s without it); in Windows it takes well under a second and costs imaging nothing. A disk that calls itself unhealthy still stops before the erase, as before.",
+      "Engine 0.14.26: the stuck-step watch loads what it needs only when it has something to report, so it takes nothing from the first steps."
+    ]
+  },
+  {
+    "version": "0.1.144",
+    "date": "2026-11-20",
+    "title": "Device health that truly adds no time",
+    "changes": [
+      "Engine 0.14.25 (in place of 0.14.24, which was never made live): the disk and battery health read never holds up imaging. In the boot image it took 5.6 seconds on the lab proof (IMG0001393) and the first step waited for it, about 4 seconds longer. Now the first step takes it only if it is already done; otherwise it comes as its own line on the timeline (\"Device health: disk wear 12%; battery health 55%; ...\") a moment later, while the next steps run."
+    ]
+  },
+  {
+    "version": "0.1.143",
+    "date": "2026-11-20",
+    "title": "Disk and battery health on every job, at no extra time",
+    "changes": [
+      "Engine 0.14.24: every job now reads the disk's own health counters (how worn it is, errors it could not correct, temperature, hours on) and how much charge the battery still holds against what it was made for, and says it plainly on the job: for example \"The battery holds 50% of the charge it was made for: replace it soon\". It runs beside the first step's other checks, so imaging takes no longer (Nick: \"3 is awesome if it doesnt add time to the image\"). Worn parts are a note for IT, never a reason to stop; a disk that calls itself unhealthy still stops before the erase, as before.",
+      "Engine 0.14.24: a stuck step's report gives minutes only (how long nothing has moved, how long the step has run), since the boot image's own clock can be hours off; ServiceNow uses the time it received the report."
+    ]
+  },
+  {
+    "version": "0.1.142",
+    "date": "2026-11-19",
+    "title": "A device stuck in a step says so, with its log",
+    "changes": [
+      "Engine 0.14.23: a step that stops moving in the boot image is reported. IMG0001380 went silent at the start of erasing its disks and nothing was heard, not even its log, until ServiceNow called it lost 30 minutes later; nobody could see its screen. Now a watch inside the engine tells ServiceNow when the running step has had no progress for 10 minutes (NimbusFreezeMinutes), with the last 30 lines of the device's log (recovery keys and long secret-like strings masked), and again every 20 minutes while it lasts. Long waits that are meant to be long (a download, a retry, waiting for IT) never count as stuck.",
+      "Engine 0.14.23: the ConfigMgr client's answer after Ready is final. When ccmsetup is still running at the time limit, the check waits up to 20 more minutes for it to end instead of starting a second install beside it; a client still installing after that is said so plainly (stillRunning), and ccmsetup's own return code goes to ServiceNow whenever its log has one, installed or not."
+    ]
+  },
+  {
+    "version": "0.1.141",
+    "date": "2026-11-19",
+    "title": "BIOS settings never stop imaging, and every hand-over to Windows is logged",
+    "changes": [
+      "Engine 0.14.22: BIOS settings never stop a job any more (Nick: \"The idea is to almost NEVER have an image in a skip step state\"). Every Needs Attention stop in the last 96 real jobs was this step (IMG0001275 Lenovo; IMG0001365, 1376, 1379 and 1381 Dell Pro 5 14). When the BIOS refuses the settings together, each is set on its own, so one it will not take never keeps the others out; whatever it still refuses is named on the timeline (\"not taken, left as they were\") and imaging carries on. No more 60 s and 300 s tries for a refusal (IMG0001376 lost 11 minutes to them). A wrong stored BIOS password is offered at most twice, so it cannot lock the BIOS. A Dell that refused a setting is not given a first BIOS password. A cancel at the device, and a sequence that sets required on the step, still stop as before.",
+      "Engine 0.14.22: Windows says when it starts its own setup. The first thing Windows runs in its setup (the specialize pass, before the domain join) tells ServiceNow \"Windows started its own setup\", so a device that never reaches first boot still shows whether Windows started at all (IMG0001365: a Dell restarted into Windows and was never heard from again). It never holds setup up: with no network it gives up within seconds.",
+      "Start screens 0.9.20: when a device comes back to the boot image after Windows had the disk (a USB stick left in, a reset during setup), the boot image reads what Windows did and sends it up before restarting into Windows: Windows' setup logs, the domain join log, the driver log, Startup Repair's log, crash dumps (listed), the newest System, Application and Setup events, where Windows' setup stands, Nimbus' own logs from Windows and the firmware's boot entries, with secrets cut out. The job's timeline says in words what Windows did (for example its last setup error, or a blue screen).",
+      "Start screens 0.9.20: self-healing when Windows' own setup was cut off by a restart (proven in the lab, the cause of IMG0001365): Windows then stops forever on \"Windows installation cannot proceed\". A device that comes back to the boot image in that state is no longer sent back into it: its logs go up, the timeline says why, and it is imaged again from the start in the same job, once by itself; a second time it waits for IT.",
+      "Start screens 0.9.20: each return to the boot image gets its own line on the timeline (repeats used to vanish as duplicates). A device that keeps starting the USB stick instead of Windows, or comes back 6 times, now stops at once as Needs Attention (remove the USB drive, then Retry) instead of looping silently until ServiceNow calls it lost.",
+      "Engine 0.14.22: the Azure Boot test no longer runs on real devices at the restart into Windows (a ThinkPad P73 never came back from it, IMG0001369, and a hang there cannot be timed out). Only a task sequence with NimbusAzureBootTestRun=true runs it."
+    ]
+  },
+  {
+    "version": "0.1.140",
+    "date": "2026-11-19",
+    "title": "Newer Dell tool: settings a model lacks no longer stop BIOS settings",
+    "changes": [
+      "Engine 0.14.21: Dell Command | Configure 5.2 says a setting a model does not have with a usage error (code 150) and a list of every option the model has, instead of naming it (IMG0001365, Dell Pro 5 14: AdapterWarnings and four TPM options). The engine reads that list, leaves out what the model lacks or only reads, sets the rest and reports what it left out, as it already did for the older wording. The Microsoft UEFI CA names the tool does not know are skipped at once, without a password try.",
+      "Engine 0.14.21: a BIOS that fails the same way with and without the stored password says so once, without blaming the password."
+    ]
+  },
+  {
+    "version": "0.1.139",
+    "date": "2026-11-19",
+    "title": "An easy menu to scroll, and Plugged in means plugged in",
+    "changes": [
+      "Start screens 0.9.19: the task sequence menu is easy to move through on a real laptop. The boot image has no touchpad driver, so the list now has a scroll bar to drag or click in, can be dragged with the pointer, scrolls with the wheel anywhere on the screen, and takes PgUp, PgDn, Home and End. N more below under the list pages it on a click, the group's heading stays at the top while its cards scroll by, and the list keeps its place instead of jumping back after every key or click.",
+      "Start screens 0.9.19: the power chip says Plugged in whenever the charger is in, whatever the battery reports (charge limits and Lenovo's conservation mode used to show Plugged in, not charging in amber). Amber on AC now means the battery runs down all the same (a charger or dock too weak). Engine 0.14.20: the check before the wipe no longer waits for a charger a laptop already has.",
+      "Engine 0.14.20: the early start of the setup session for remote hybrid devices (0.14.19) is on only where a task sequence asks for it (NimbusAwayStartEarly) until its lab test; the 1 s Group Policy wait stays on."
+    ]
+  },
+  {
+    "version": "0.1.138",
+    "date": "2026-11-16",
+    "title": "Remote hybrid devices reach the connect screen about 4 minutes sooner",
+    "changes": [
+      "Engine 0.14.19: away from the company network, Windows holds a hybrid device's first sign-in after the domain join for about 4 minutes while it looks for a domain controller (Group Policy, the profile and the shell start), and the connect screen used to come only after the last setup steps had run first. Now the device starts that sign-in as soon as it is up and runs the last steps beside it, so the two waits overlap. The background Group Policy refresh tried in 0.14.18 saved nothing and is gone; the 1 s network wait stays. Nothing changes on the company network, for Entra-only devices, or when the setup screen is not there."
+    ]
+  },
+  {
+    "version": "0.1.137",
+    "date": "2026-11-16",
+    "title": "Remote hybrid devices skip most of the wait before the connect screen",
+    "changes": [
+      "Engine 0.14.18: a hybrid device imaged away from the company network spent about 2.5 of its 5 minutes of Please wait on Group Policy (the first start after the domain join waits 30 s for the network, then 120 s for a domain controller that cannot answer). Before any sign-in, while the last steps run, the device now lets that first Group Policy attempt fail in the background and cuts the start-up network wait to 1 s until Ready. Nothing changes on the company network. Also fixes the connect screen timing line (0.14.17), which failed to read and did not reach the timeline."
+    ]
+  },
+  {
+    "version": "0.1.136",
+    "date": "2026-11-16",
+    "title": "How long the connect screen took to open, and why",
+    "changes": [
+      "Engine 0.14.17: when the connect screen opens for a remote hybrid first sign-in, the job's timeline says how long Windows took to get there and what it waited on (for example Group Policy at the session start 150 s; the user profile at sign-in 60 s), and Windows' full record of that stretch goes up with the device's logs. Away from the office this wait was about 5 minutes of Please wait and Welcome; this measures it so it can be cut."
+    ]
+  },
+  {
+    "version": "0.1.135",
+    "date": "2026-11-15",
+    "title": "Clearer connect screen notes and sign-in timing in the logs",
+    "changes": [
+      "Engine 0.14.16: only the connect screen's real errors reach the job's timeline; its plain notes (such as the screen size) stay in the device log instead of showing as Connect screen error. The ready watch's upload of Windows' records now also covers how long Windows took to start and sign in (Group Policy, the search for a domain controller, slow services, the user profile and boot timing), so a slow wait before the connect screen or the sign-in screen can be read in ServiceNow."
+    ]
+  },
+  {
+    "version": "0.1.134",
+    "date": "2026-11-14",
+    "title": "The whole first boot reaches ServiceNow's logs",
+    "changes": [
+      "Engine 0.14.15: after Windows starts, the ready watch also uploads first boot's logs whole (the connect screen, the dashboard setup and the restart to the sign-in screen used to stay on the device) and Windows' own record of the day's restarts (who asked, clean or not, services and sign-out steps that held a restart up), so a slow or stuck restart can be read in ServiceNow."
+    ]
+  },
+  {
+    "version": "0.1.133",
+    "date": "2026-11-13",
+    "title": "Azure Boot tested once per model, on every device",
+    "changes": [
+      "Engine 0.14.14: the Azure Boot test is on for every device. The first image of each new model restarts once through Nimbus Azure Boot before Windows starts (about 2 minutes, not counted as imaging time) and Insights shows the model as proven or failed. A failed test never stops the image: Windows starts by itself. ServiceNow's Azure Boot loader setting set to off stops all tests at once."
+    ]
+  },
+  {
+    "version": "0.1.132",
+    "date": "2026-11-13",
+    "title": "Azure Boot test reads the network adapters in WinPE",
+    "changes": [
+      "Engine 0.14.13, start screens 0.9.18: the Azure Boot test reads the network adapters the way WinPE allows (the lab proof showed WinPE has no NetAdapter commands, so the test skipped itself and the job carried on). Still on for lab tests only until the lab proof passes."
+    ]
+  },
+  {
+    "version": "0.1.131",
+    "date": "2026-11-13",
+    "title": "Azure Boot test works with today's boot image",
+    "changes": [
+      "Engine 0.14.12: the Azure Boot test's loader is now the usual one with its progress reports added, so it is safe to stay on a device and the test works with the boot image already on Azure (no rebuild, no new USB sticks). It tries twice at most before Windows starts by itself. Still on for lab tests only until a lab proof."
+    ]
+  },
+  {
+    "version": "0.1.130",
+    "date": "2026-11-13",
+    "title": "Azure Boot proven once per model, device side",
+    "changes": [
+      "Engine 0.14.11, start screens 0.9.17: a model's first image can test Azure Boot once, at the restart into Windows: the device starts once through its own Nimbus Azure Boot entry, the boot image loads from Azure and tells ServiceNow, then Windows starts by itself (about 2 minutes, never counted as imaging, never holding up the image if it fails). It runs before Windows starts, so nothing changes the boot setup of a running Windows. Switched on for lab tests only until a boot image with these start screens is built and made Current."
+    ]
+  },
+  {
+    "version": "0.1.129",
+    "date": "2026-11-13",
+    "title": "Waits for a person last as long as the job",
+    "changes": [
+      "Engine 0.14.10: the VPN sign-in screen and the dashboard setup now wait as long as the job is open in ServiceNow, so Keep Waiting 3 More Days works on the device too (before, the device stopped after a fixed 72 hours). If ServiceNow refuses the job for a whole day, the screen ends as a skip and the sign-in screen opens."
+    ]
+  },
+  {
+    "version": "0.1.128",
+    "date": "2026-11-13",
+    "title": "Steadier start screens and fuller driver lists",
+    "changes": [
+      "Engine 0.14.9, start screens 0.9.16: the start screens and first boot save their screen state cleanly every time (a quiet retry on every save is gone), the boot image keeps driver lists up to 90,000 characters as first boot does, and on a Windows without VBScript the setup screen starts through a hidden PowerShell instead, with no console window."
+    ]
+  },
+  {
+    "version": "0.1.127",
+    "date": "2026-11-13",
+    "title": "Dashboard displays: a clean first sign-in",
+    "changes": [
+      "Engine 0.14.8: the dashboard starts with no window at all (a hidden wscript launch, with a PowerShell fallback where VBScript is gone), closes the Start or Search panel Windows opens on a new profile's first sign-in and brings Edge to the front, and Edge's first-run prompts are off on dashboard devices (translate, recommendations, promotions, rewards, sync)."
+    ]
+  },
+  {
+    "version": "0.1.126",
+    "date": "2026-11-13",
+    "title": "Dashboard displays open their pages",
+    "changes": [
+      "Engine 0.14.7: a dashboard display signed in with a local account never opened Edge (the starter stopped at once); fixed, and the starter now starts without VBScript, keeps the display awake, opens one Edge window only, turns the pages reliably and closes Edge's restore pages bubble after a power cut. Ready says the dashboard is showing only once Edge's window has been on screen for 10 seconds, and the starter's log comes with the report. After a refused password the cursor goes back to the field to fix."
+    ]
+  },
+  {
+    "version": "0.1.125",
+    "date": "2026-11-13",
+    "title": "A BitLocker failure stops at BitLocker",
+    "changes": [
+      "Engine 0.14.6: when the company BitLocker script fails for good, the job now stops at Turn on BitLocker (not at the ready check), so Retry runs BitLocker again and Skip passes only BitLocker; either way the ready check then runs in full."
+    ]
+  },
+  {
+    "version": "0.1.124",
+    "date": "2026-11-12",
+    "title": "Scan to unlock; Ready while BitLocker finishes",
+    "changes": [
+      "Start screens 0.9.15: scan to unlock. Scanning the device's code with the phone app opens its task sequence menu as that technician (Unlocked by name with a phone scan), so bulk imaging needs no typing; tech codes keep working.",
+      "Engine 0.14.5: Ready comes as soon as BitLocker is on and encrypting; the rest of the encryption and the company script's result are reported on the job after Ready (100% encrypted, or a warning). Hybrid jobs skip the drivers restart when the domain join restart follows anyway.",
+      "Engine 0.14.5: each driver on the job page shows its path in the maker's pack, drivers installed after Windows started are listed apart, and full driver lists are sent. Ready for learned drivers per model. A cancel at the device uploads the logs first."
+    ]
+  },
+  {
+    "version": "0.1.123",
+    "date": "2026-11-12",
+    "title": "A clearer task sequence menu",
+    "changes": [
+      "Start screens 0.9.14: the device menu groups task sequences by Windows version (Windows 11 first, Windows 10 after it, quieter and marked older), every card shows its join as a large coloured tag (Cloud only (Entra) or Domain joined (Hybrid)), and Wipe and Retire sits apart under Not an install with a red edge. The device card shows the chosen Windows and join. When ServiceNow marks a pick as unusual for the device, Start asks to confirm it first.",
+      "Engine 0.14.4: carries start screens 0.9.14; no other change."
+    ]
+  },
+  {
+    "version": "0.1.122",
+    "date": "2026-11-12",
+    "title": "Cancel at the device takes effect at once",
+    "changes": [
+      "Engine 0.14.3: a cancel at the device (Esc, then confirm) now stops the step it is on within a few seconds, even in the middle of the Windows download, the Windows apply or a driver pack, then restarts into Nimbus. It is never counted as a failure."
+    ]
+  },
+  {
+    "version": "0.1.121",
+    "date": "2026-11-12",
+    "title": "Faster first boot, cancel at the device, screens that fit, tidy AD reuse",
+    "changes": [
+      "Engine 0.14.2: BitLocker now runs alongside the ready check instead of before it, and the ConfigMgr client installs in the background; when it is installed, its service is started and machine policy, evaluation and discovery are triggered without waiting. About 6 minutes off a Hybrid image.",
+      "Engine 0.14.2: the job page now lists each driver added and the devices still without a working driver; a job can be cancelled at the device (Esc on the progress screen); a device that is off or asleep while it waits for the user to sign in over the VPN is no longer ended by a refused check-in.",
+      "Start screens 0.9.13: the screen fills any display without cutting anything off (the menu scrolls), the power chip says Charging, Plugged in, not charging, On battery or Fully charged with the percent, Esc then confirm cancels a running job, and the VPN connect screen keeps the sign-in box responsive and focused after the VPN connects.",
+      "Nimbus Server 0.1.121: when a reimage reuses an existing AD computer, it is moved into the job OU and its old description is cleared (reported on the job), and Nimbus refuses to reuse a domain controller, server or non-computer account."
+    ]
+  },
+  {
+    "version": "0.1.120",
+    "date": "2026-11-09",
+    "title": "Azure Boot starts Nimbus with wimboot",
+    "changes": [
+      "Engine 0.14.1: the Azure Boot entry written during imaging now downloads the boot image files whole and starts Windows from memory with wimboot (the method DeployR uses), instead of reading the ISO over the network while Windows starts. A ThinkCentre M90q Gen 3 restarted about 10 seconds into the old method. If a wimboot file cannot be downloaded, it falls back to the old method by itself. Proven under Secure Boot in the lab with both the 2023 and the 2011 boot manager.",
+      "Nimbus Server 0.1.120: publishing the Azure Boot site also uploads, next to each ISO, the signed wimboot and the boot files wimboot needs, with the boot manager each Secure Boot signing accepts (checked before upload)."
+    ]
+  },
+  {
+    "version": "0.1.119",
+    "date": "2026-11-09",
+    "title": "Imaging over a dock; the device says when a job is waiting for it",
+    "changes": [
+      "Start screens 0.9.12: the boot image keeps loading network drivers while it waits for the network, so a dock whose network adapter comes up a few seconds after start (a ThinkPad USB-C Dock Gen 2: link light on, no network) gets its driver. When there is still no network, the screen names the network device it sees without a working driver and its hardware ID. Docks need a new boot image for this (the start screens update themselves only once they have a network).",
+      "Start screens 0.9.12: when a job was set up for this device ahead of time but could not start on its own, the code and menu screens say so: A job is waiting for this device. Scan the code or type your tech code to start it.",
+      "Engine 0.14.0: carries start screens 0.9.12; no other change from 0.13.99."
+    ]
+  },
+  {
+    "version": "0.1.118",
+    "date": "2026-11-09",
+    "title": "Lenovo desktops get their BIOS settings; every device gets its audio and other late drivers",
+    "changes": [
+      "Engine 0.13.99: Lenovo BIOS settings are written the way each model spells them. A ThinkCentre desktop takes Enabled where a ThinkPad takes Enable and refused the other, which stopped the BIOS step (IMG0001275). The device now asks its BIOS which values it accepts, uses its own names, leaves alone a setting it only shows, and skips a value the model does not offer instead of failing; the job lists what was skipped and why.",
+      "Engine 0.13.99: drivers for devices that only appear once Windows runs (the audio chip behind Intel audio on new Dells, its sound software, sensors) are now installed in rounds at first boot and once more at the ready check after the restart, from the model's driver pack. A Dell Pro 5 16 had no audio after Ready (IMG0001269)."
+    ]
+  },
+  {
+    "version": "0.1.117",
+    "date": "2026-11-07",
+    "title": "Dashboard displays that sign in by themselves",
+    "changes": [
+      "Engine 0.13.98: a new dashboard step for dashboard displays. When imaging is done, the device asks the tech to pick its dashboard (the dashboards and their pages are defined in ServiceNow, with a box to find one among many) and to type its Microsoft 365 account password; that wait does not count as imaging time. Windows then signs that account in by itself at every start and Edge shows the pages full screen, each in turn, with Teams when the dashboard asks for it. The password is checked with Windows at once, kept only the way Autologon keeps it, and never sent to ServiceNow or written to a log.",
+      "Engine 0.13.98: when ServiceNow sends the usual time of each step from past runs, the device uses it for the time left it shows and reports."
+    ]
+  },
+  {
+    "version": "0.1.116",
+    "date": "2026-11-07",
+    "title": "Time left on the job page; the wipe certificate shows what the drive supports",
+    "changes": [
+      "Engine 0.13.97: the device now sends ServiceNow the time left it shows on its screen (About N min left) with each step and progress update, so the job page can show the same.",
+      "Engine 0.13.97: a wiped SATA drive's certificate also shows what the drive itself reported: its model, solid-state or not, and which sanitize commands it has."
+    ]
+  },
+  {
+    "version": "0.1.115",
+    "date": "2026-11-07",
+    "title": "SATA drives purged on a wipe; new Windows releases named by themselves",
+    "changes": [
+      "Engine 0.13.96: Wipe and Retire now purges SATA drives too (NIST SP 800-88 Purge), with the drive's own ATA SANITIZE command: crypto scramble, else block erase, and on a hard drive one overwrite pass by the drive. The certificate names the method. A drive without the command, or one the BIOS locked at power-on, is cleared as before, and the certificate says why. Drives behind Intel RST (RAID On) get the drive's own purge as well. Every wipe is still checked with 4,096 markers.",
+      "Nimbus Server 0.1.115: a new Windows release is named from Microsoft's own file name (for example 26h2 in the name gives 26H2), so the daily Windows check can show the next feature release by its name the day it is in the catalog. The releases already known keep their names."
+    ]
+  },
+  {
+    "version": "0.1.114",
+    "date": "2026-11-06",
+    "title": "Tech code screens fit on small screens",
+    "changes": [
+      "Start screens 0.9.11 (with engine 0.13.95): the ten boxes of a personal tech code now fit on a 1024 px wide screen (they sit on their own row under the label), and the Signed in as line is one compact line, so the task sequence list keeps its heading in view."
+    ]
+  },
+  {
+    "version": "0.1.113",
+    "date": "2026-11-06",
+    "title": "Personal tech codes on the device screen; imaging time shown apart from the VPN wait",
+    "changes": [
+      "Start screens 0.9.10 (with engine 0.13.94; sticks update themselves from the menu): the code screen says to type your own 10-digit code or a 5-minute code, with a hint that counts the digits; after a code the menu shows Signed in as, with ServiceNow's words on the code (amber when it ends soon), and Esc goes back for another code (Not you?). An expired code shows ServiceNow's message and is not counted as a wrong try.",
+      "Engine 0.13.94: on a Hybrid laptop imaged away from the office, Imaging done in N min is now on the timeline when the VPN connect screen comes up, so the imaging time and the time spent waiting for the user's VPN sign-in are told apart (a Dell: 20.7 min imaging, 9 min waiting)."
+    ]
+  },
+  {
+    "version": "0.1.112",
+    "date": "2026-11-06",
+    "title": "Name a virtual machine on the device; the server reads uploaded installers",
+    "changes": [
+      "Start screens 0.9.9 (with engine 0.13.93; existing sticks update themselves from the menu): when ServiceNow marks the device a virtual machine, the technician can type its whole name on the details screen (up to 15 letters, digits or hyphens, not all digits). Back and Esc undo it; a physical device keeps the name rule as before.",
+      "Nimbus Server: a new request kind, content-inspect, for the Content Library: it reads an uploaded installer's version, name and signature, or a Secure Client profile's type, so ServiceNow can fill a Cisco step's version in when a new installer is used in sequences. Links to Azure storage only, the SHA-256 checked first, nothing kept."
+    ]
+  },
+  {
+    "version": "0.1.111",
+    "date": "2026-11-06",
+    "title": "The company wallpaper on the first sign-in",
+    "changes": [
+      "Engine 0.13.92: the company desktop wallpaper now shows at the first sign-in. Before the ready check the engine makes the image the sequence names (the Company registry settings step, Wallpaper) Windows' own default image, as SCCM's customization did; the default user's wallpaper setting alone lost to Windows' default theme. A user can still pick another wallpaper. It never stops a job; the ready check data says what it did (defaultWallpaper).",
+      "Nimbus Server: a new request kind, domain-computer-retire, ready for ServiceNow: it removes the old Active Directory computer of a device reimaged as Entra only, and only when its security ID matches the device's old Entra record; report mode first. Nothing calls it until ServiceNow does."
+    ]
+  },
+  {
+    "version": "0.1.110",
+    "date": "2026-11-06",
+    "title": "Azure Boot proven at Ready on every image; Lenovo too; virtual machines skip what they cannot do",
+    "changes": [
+      "Engine 0.13.91: the ready check calls Azure Boot ready only when all of it holds: Secure Boot trusts the loader, the Nimbus Azure Boot entry is in the boot order, and the loader files on the disk match what imaging wrote. It names the entry and its place, or says exactly what is wrong.",
+      "Engine 0.13.91: a Lenovo whose Secure Boot does not trust the Azure Boot loader now gets its Microsoft third-party UEFI CA setting turned on by the BIOS step, as Dells do since 0.13.90.",
+      "Engine 0.13.91: a virtual machine (Hyper-V, Azure, VMware, VirtualBox, QEMU, KVM, Xen, Parallels and cloud VMs) is recognized; it gets no Azure Boot entry, and the standard sequences skip BitLocker there, so nothing waits for IT."
+    ]
+  },
+  {
+    "version": "0.1.109",
+    "date": "2026-11-06",
+    "title": "Dells turn on the Microsoft UEFI CA for Azure Boot without anyone in the BIOS",
+    "changes": [
+      "Engine 0.13.90: on a Dell whose Secure Boot does not trust the Azure Boot loader, the BIOS step now sets Enable Microsoft UEFI CA before any other BIOS change, with Dell Command | Configure without and then with the BIOS password, and through Dell's own BIOS WMI interface when the tool is refused. A Dell Pro 5 14 refused the tool once; with the setting on, Azure Boot started a job with no USB stick. The ready check proves the result after the restart.",
+      "Engine 0.13.90: when a Dell refuses the setting, the timeline and log say what the BIOS holds, what the setting takes and why, so nobody has to look in the BIOS.",
+      "Engine 0.13.90: the ready check's BIOS password field is now biosAdminSet; the old name was hidden as a password on the job page."
+    ]
+  },
+  {
+    "version": "0.1.108",
+    "date": "2026-11-06",
+    "title": "Azure Boot on Dells that ship without the third-party Secure Boot certificate",
+    "changes": [
+      "Engine 0.13.89: the Nimbus Azure Boot loader is signed by the Microsoft third-party UEFI CA, which some newer Dells leave out of Secure Boot (a Dell Pro 5 14 fell into SupportAssist diagnostics and OS Recovery from F12). When a Dell lacks it, the BIOS step now turns on its Microsoft UEFI CA setting in the boot image, so the entry starts after the next restart. The step says what the BIOS took. Lenovo only reports its setting for now. NimbusAllowThirdPartyCA false turns this off.",
+      "Engine 0.13.89: the ready check now says whether Azure Boot can start on the device and whether the BIOS itself says its admin password is set, so nobody has to check either on the device. Neither holds Ready.",
+      "Engine 0.13.89: the time zone comes from the site the device is imaged for once ServiceNow sends it, else from the sequence (OSDTimeZone), and the timeline says which. Until now every device came up in Central time.",
+      "Engine 0.13.89: run-script steps show short values on the timeline, for example BitLockerState=waiting-for-key-backup when a device imaged away from the office waits to store its BitLocker key in Active Directory.",
+      "Azure Boot loader: when it cannot load the boot image it now shows why and the iPXE error page, and tries again in 30 seconds."
+    ]
+  },
+  {
+    "version": "0.1.107",
+    "date": "2026-11-05",
+    "title": "Retry and Skip in the boot image carry on where the job stopped",
+    "changes": [
+      "Engine 0.13.88: a step that fails in the boot image now waits for IT inside the engine. Retry runs that step again and Skip goes on to the next one, keeping the disk, Windows and the downloads, on every boot stick (assigned or started from the menu). Before, the boot image ran the whole job again from the wipe, about 10 more minutes on a 100 Mbit link (IMG0001196). Abort and a cancelled job end as before. NimbusEngineWaitsForIT false turns it off.",
+      "Engine 0.13.88: anything shaped like a BitLocker recovery password is masked in script output and in every log the device uploads (the ready watch log too). Enable-BitLocker printed one into the company BitLocker step output on IMG0001195."
+    ]
+  },
+  {
+    "version": "0.1.106",
+    "date": "2026-11-05",
+    "title": "Dell BIOS settings: a setting the model does not have no longer stops the rest",
+    "changes": [
+      "Engine 0.13.87: when Dell Command | Configure says a setting is not available on this model (exit 42, for example TpmActivation on a Dell Pro 5 14, whose TPM is always on), the settings run again without it, the rest are set and the step says which ones the model does not have. Before, cctk set none of the 11 settings and the step failed (IMG0001196). Any other failure, such as a wrong BIOS password, still stops the step."
+    ]
+  },
+  {
+    "version": "0.1.105",
+    "date": "2026-11-05",
+    "title": "The ConfigMgr client package is fetched in the boot image; its full setup logs reach the job",
+    "changes": [
+      "Engine 0.13.86: first boot app packages (the ConfigMgr client's 786 MB) are downloaded, checked and unpacked in the boot image right after Windows is applied, beside the remaining boot image steps, so first boot installs them without a download. A copy is used only when it is the same package and whole; otherwise first boot downloads it as before.",
+      "Engine 0.13.86: ccmsetup exit code 7 (restart needed) counts as installed, finishing at a restart, like 3010.",
+      "Engine 0.13.86: after a background app, the ready watch uploads its own log again with the complete ccmsetup.log and client.msi.log (first boot's copies were taken while the client was still installing).",
+      "Boot image start screens 0.9.8 (they update themselves with the engine): Skip on a step that failed in the boot image now skips it. Before, the job ran again with the same step, which failed the same way again (found in the lab on a BIOS step)."
+    ]
+  },
+  {
+    "version": "0.1.104",
+    "date": "2026-11-05",
+    "title": "Background apps: the right program watched, a stopped install run again at once",
+    "changes": [
+      "Engine 0.13.85: the ready watch waits on the program a background app's command runs (ccmsetup for the ConfigMgr client), and runs the install again as soon as it has stopped without its proof, for example after a restart, instead of waiting out its time limit."
+    ]
+  },
+  {
+    "version": "0.1.103",
+    "date": "2026-11-05",
+    "title": "Azure Boot on every image; new Dell models get their drivers",
+    "changes": [
+      "Engine 0.13.84: every image now writes the signed loader and the Nimbus Azure Boot entry, with no task sequence change, and a job stops at Apply Windows if the entry cannot be written. Lab VMs skip it, and NimbusHttpBootEntry false turns it off on purpose.",
+      "Nimbus Server reads Dell's own current driver pack catalog when the OSD catalog has no pack for a model: a Dell Pro 5 14 got no drivers because its pack is only in Dell's catalog so far.",
+      "First boot now uploads the ConfigMgr client setup logs (ccmsetup.log, client.msi.log) and the company BitLocker log with the job logs, so their timing can be seen on the job.",
+      "An app step can run in the background (params.background): it starts at first boot, Ready does not wait for it, and the ready watch confirms it after Ready, runs it once more when it is missing and reports the result on the job. Made for the ConfigMgr client, whose install took 14 minutes of imaging time."
+    ]
+  },
+  {
+    "version": "0.1.102",
+    "date": "2026-11-02",
+    "title": "No sign-in screen before the last restart",
+    "changes": [
+      "Engine 0.13.83: when first boot ends with a restart, the splash now stays up until Windows goes down. A real hybrid laptop showed the sign-in screen with the setup account's name for a moment before that restart.",
+      "The setup account's name is cleared from everything the sign-in screen reads."
+    ]
+  },
+  {
+    "version": "0.1.101",
+    "date": "2026-11-02",
+    "title": "ConfigMgr client step and Dell BIOS settings",
+    "changes": [
+      "Engine 0.13.82: an app step can wait for a Windows service, as the ConfigMgr client needs, because its installer hands off to its own service and returns at once.",
+      "Dell BIOS settings work with Dell Command | Configure 5.x, and a Dell with no BIOS password gets the stored one set after its settings.",
+      "Azure Boot works on a real ThinkPad T580, and its loader now says the screen stays black for several minutes while Nimbus loads, so nobody turns the laptop off."
+    ]
+  },
+  {
+    "version": "0.1.100",
+    "date": "2026-11-02",
+    "title": "Azure Boot entry is written, and the timeline says so",
+    "changes": [
+      "Engine 0.13.81: the Azure Boot entry was not being written on real laptops, because the boot image did not yet know the EFI partition's letter; it now asks the partition itself.",
+      "The Apply Windows step now shows the entry in the job timeline, or why it was not written, instead of only in the device log."
+    ]
+  },
+  {
+    "version": "0.1.99",
+    "date": "2026-11-02",
+    "title": "Azure Boot works the same on every laptop",
+    "changes": [
+      "Engine 0.13.80: the Nimbus Azure Boot entry now points at the signed loader, kept in the EFI partition, which fetches the boot image from Azure. A ThinkPad T580 listed the old entry, which held only the link, but would not use it; the loader does not depend on the laptop's own network boot, so the same rule holds on every model.",
+      "It is written in the boot image after Windows is applied, never from Windows, only with the sequence variable NimbusHttpBootEntry. No new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.98",
+    "date": "2026-11-02",
+    "title": "Azure Boot: the boot image at a fixed link",
+    "changes": [
+      "Nimbus Server keeps a link to the Azure Boot site and, when ServiceNow asks, has Azure copy the Current boot image there under fixed names, so a link stored in a device's firmware never changes.",
+      "Engine 0.13.79: the firmware entry is now called Nimbus Azure Boot, and the boot link can pick the signing that started the device, so it never points at an ISO that device would refuse. A Dell with no Dell tool in its task sequence skips the BIOS step and says so instead of stopping.",
+      "No new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.97",
+    "date": "2026-10-31",
+    "title": "The engine reports its real version",
+    "changes": [
+      "Engine 0.13.78 is 0.13.77 with its version fixed: 0.13.77 called itself 0.13.76 in the job timeline and logs, so a job could not show which engine really ran. A check now stops a release when the two version numbers differ.",
+      "Nothing else changes from 0.1.96. No new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.96",
+    "date": "2026-10-30",
+    "title": "Lenovo BIOS settings for every model, and a firmware network boot entry",
+    "changes": [
+      "Engine 0.13.77: the BIOS step on Lenovo reads the BIOS first and writes only the settings this model has and that differ, so one task sequence with the full list from SCCM (13 settings) no longer fails a model that lacks one. A model already set as wanted needs no write and no BIOS password.",
+      "New, off by default: with the sequence variables NimbusHttpBootEntry and NimbusBootLink, imaging writes a standard UEFI network boot entry holding the boot link, in the boot image right after Windows is applied, placed after Windows Boot Manager. A device whose Windows is wiped or broken then boots Nimbus from the link by itself, and F12 lists Nimbus network boot for a reimage with a technician. No files on the disk; nothing is done from Windows.",
+      "No new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.95",
+    "date": "2026-10-30",
+    "title": "First boot state survives a power cut",
+    "changes": [
+      "Engine 0.13.76: first boot and the ready watch now write the job file (and the queue of events for ServiceNow) straight to the disk and swap it in whole, keeping the last good copy. In the lab a power cut came two seconds after first boot saved its job file, which Windows still held only in memory; the next start could not read it, and the device stopped at the sign-in notice. Now it reads the newest whole copy and carries on.",
+      "Engine 0.13.75 (in 0.1.94) brings first boot back after a restart nobody planned; with this one a power cut at any moment of first boot is covered. No new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.94",
+    "date": "2026-10-30",
+    "title": "A restart nobody planned no longer strands first boot",
+    "changes": [
+      "Engine 0.13.75: first boot that runs before sign-in arms Windows' setup hook again as soon as it starts. A lab device that installed Windows updates was restarted by Windows itself 11 seconds into that run, and with the hook already used up nothing started first boot again: it sat on a stale screen and ServiceNow showed lost contact. A power cut at that moment did the same. Now the next start carries on with the job.",
+      "Nimbus Server can answer UEFI HTTP boot requests on office networks with the Nimbus boot link (never PXE, so SCCM is untouched). It is off and stays off until it is set up. No new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.93",
+    "date": "2026-10-30",
+    "title": "Dell driver packs unpack fully while Windows is applied",
+    "changes": [
+      "Engine 0.13.74: now that Nimbus waits for a Dell pack's whole unpack, it takes about 5 minutes, and the early unpack while Windows is applied was stopped at its old 5 minute limit, so the drivers step unpacked again. The limit is 15 minutes, so the early unpack finishes and the drivers step only matches and adds.",
+      "When the early unpack cannot be used, the log says why. Earlier engines used a half finished Dell unpack (17 of 288 driver files on a Latitude 5450). No new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.92",
+    "date": "2026-10-30",
+    "title": "Dell driver packs no longer fail their first try in the boot image",
+    "changes": [
+      "Engine 0.13.73: a Dell driver pack unpacked in the boot image hands its work to a second program and stops, so Nimbus thought the unpack was done while files were still being written. The drivers step then failed once with a file in use and passed on the automatic retry, about 2.5 minutes later. Nimbus now waits until everything the pack started has finished.",
+      "The boot image unpack also starts from an empty folder, so a retry can never count files an earlier try left behind. No new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.91",
+    "date": "2026-10-30",
+    "title": "The recovery loader uses iPXE with its own network drivers",
+    "changes": [
+      "Engine 0.13.72: in the lab the loader now boots from the disk after a power cut, but the iPXE that relies only on the firmware's network driver hung before getting an address. The loader now uses the signed iPXE with its own drivers for common network cards (and the firmware's driver for the rest), which got an address and downloaded the whole boot image in the same lab.",
+      "If the loader cannot get a network address or load the boot image, its screen says which, with the error code, and it tries again every 30 seconds. Still off for every task sequence until it is proven. No new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.90",
+    "date": "2026-10-30",
+    "title": "The recovery loader is on the disk before the power can go",
+    "changes": [
+      "Engine 0.13.71: the lab test cut the power seconds after the wipe and the new EFI partition was empty, because the boot image had not yet written the loader from its cache to the disk. The loader is now written straight to the disk and the partition is flushed before imaging goes on.",
+      "Still off for every task sequence until it is proven. No new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.89",
+    "date": "2026-10-30",
+    "title": "The recovery loader files travel with Nimbus Server",
+    "changes": [
+      "0.1.88 left the engine's new loader folder out of the server kit, so publishing engine 0.13.70 failed on the server. The kit now carries it, and a test checks that every engine file travels with the server.",
+      "Engine 0.13.70 (the recovery loader, off by default). No new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.88",
+    "date": "2026-10-30",
+    "title": "A device that loses power after the wipe boots back into Nimbus (lab, off by default)",
+    "changes": [
+      "Engine 0.13.70: when a task sequence turns on NimbusRecoveryLoader and sets NimbusBootLink, imaging puts a small signed network loader (iPXE, Secure Boot signed through Microsoft) on the new disk right after the wipe. If the device restarts or loses power before Windows is ready, it boots back into Nimbus from the boot link and the job carries on.",
+      "As soon as Windows' own boot files are written, the loader is removed again, so a finished device keeps no non-Microsoft boot files. All of it happens in the boot image, before Windows exists. Off for every task sequence until it is proven; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.87",
+    "date": "2026-10-29",
+    "title": "The Intune check-in time in real UTC",
+    "changes": [
+      "Engine 0.13.69: the time of the device's first Intune check-in is sent in real UTC. Windows writes it in the device's own local time marked as UTC, so it read 5 hours early in Headquarters.",
+      "No new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.86",
+    "date": "2026-10-29",
+    "title": "The Entra join recorded after Ready",
+    "changes": [
+      "Engine 0.13.68: the after-Ready check-in line on the job's timeline now also says whether the device is Microsoft Entra joined, with its Entra device ID, so hybrid jobs show when the enrollment package's Entra join lands (a real hybrid device was not Entra joined yet at Ready).",
+      "The Ready line names only the device IDs Windows already has, and the enrollment step no longer says the Entra join comes from Entra Connect: the enrollment package does it. No new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.85",
+    "date": "2026-10-29",
+    "title": "The Intune device ID only when Intune has given one",
+    "changes": [
+      "Engine 0.13.67: the Ready event no longer says Intune device 0 when Intune has not assigned the device its ID yet, and the after-Ready check-in line on the job's timeline carries the real ID once the device has checked in.",
+      "Proven with engine 0.13.66 on a hybrid lab job: 23 minutes from Start to Ready (the ready check took 34 seconds instead of 17 minutes), and the first Intune check-in confirmed 2 minutes after Ready. No new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.84",
+    "date": "2026-10-29",
+    "title": "Ready no longer waits for the first Intune check-in",
+    "changes": [
+      "Engine 0.13.66: the ready check asks Intune for a sync and moves on instead of waiting up to 15 minutes for the device's first check-in (IMG0001147 spent 17 of its 42 minutes there). The Intune enrollment itself is still required before Ready.",
+      "After Ready, the device keeps asking Intune to sync for up to 13 minutes and writes the result on the job's timeline: the first check-in confirmed, or a warning that Intune and IntuneSync may not list the device yet.",
+      "A task sequence that sets syncMinutes on its ready check above 0 still waits for the check-in before Ready. No new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.83",
+    "date": "2026-10-27",
+    "title": "Only the newest build of each Windows release from OSDCloud",
+    "changes": [
+      "The Windows check passes on only the newest build of each release in OSDCloud's catalog (Windows 11 25H2 26200.9457 and 26H2 26300.9711 today), oldest release first, so the Content Library gets one New build per release instead of every older one, and a newer release never keeps the newest build of an older one out.",
+      "Engine 0.13.65 (unchanged). No new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.82",
+    "date": "2026-10-27",
+    "title": "Newer Windows builds from OSDCloud's catalog",
+    "changes": [
+      "The daily Windows check now reads OSDCloud's catalog first (the newest OSD module on the PowerShell Gallery), with Microsoft's Media Creation Tool catalog as the backup for anything it cannot answer. Microsoft's catalog still offered Windows 11 25H2 26200.6584 of September 2025, a year of missing security updates that scanners flag on every imaged device; OSDCloud's has 26200.9457 of September 2026, and 26H2.",
+      "The files still come only from Microsoft's download servers, each checked against its SHA-256; only the catalog's XML is read from the OSD package, nothing in it runs. Each Windows file says which catalog it came from.",
+      "New builds show up in the Content Library as New; approve the newest to use it. Engine 0.13.65 (unchanged). No new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.81",
+    "date": "2026-10-26",
+    "title": "Microsoft 365 Apps installs before the first restart",
+    "changes": [
+      "After a first boot restart, setup carries on before any sign-in, and Microsoft 365 Apps does not install there: on a hybrid test device it waited 45 minutes doing nothing, while the same install finished in 22 minutes without the restart. Office now starts as the first first boot step, and every first boot restart, the domain join restart included, waits for it to finish first, with Finishing Microsoft 365 Apps on the screen. The ready check uses how it went.",
+      "An Office step placed after a restart stops at once with a plain message instead of waiting 45 minutes.",
+      "Engine 0.13.65. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.80",
+    "date": "2026-10-26",
+    "title": "Long waits in the ready check no longer look like lost contact",
+    "changes": [
+      "The ready check waits for the Intune enrollment, the first Intune check-in, Microsoft 365 Apps, drivers still installing and the domain. It now tells ServiceNow every 5 minutes that it is still waiting, with what it waits for and for how long, on the device's screen too. Before, a wait of 30 minutes made ServiceNow mark the job as lost contact.",
+      "When Microsoft 365 Apps does not install, its own setup logs are uploaded with the job's logs (they were left on the device).",
+      "Engine 0.13.64. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.79",
+    "date": "2026-10-26",
+    "title": "The Active Directory check sees what the domain join sees",
+    "changes": [
+      "A reimage passed the Active Directory check as not in Active Directory, then the domain join refused because the account already exists. The check now looks for the name across the whole domain whatever kind of account holds it, and when the join account may not read where it is, a name lookup still finds it and the check says so: the computer is in a place the join account cannot see.",
+      "When the domain join still runs into an existing account, the answer says where it is and whether the join account may reset it, so ServiceNow can ask again and reuse it in place.",
+      "Engine 0.13.63 (unchanged). No new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.78",
+    "date": "2026-10-26",
+    "title": "The Microsoft 365 Apps step installs again",
+    "changes": [
+      "The Microsoft 365 Apps step stopped at once with Refusing a download with no hash to check: Microsoft changes the Office Deployment Tool with every release, so it has no fixed hash, and the downloader refuses any file without one. The tool now comes through its own download (HTTPS only, size capped, tried again when it cannot connect), and it still runs only when Microsoft's signature on it checks out.",
+      "Engine 0.13.63. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.77",
+    "date": "2026-10-26",
+    "title": "Reimages reuse the computer's Active Directory account where it is",
+    "changes": [
+      "A device being reimaged usually still has its computer account in its own OU. Like SCCM, the domain join now reuses that account where it is: its password is reset, and it keeps its OU and groups. The sequence's OU is used only for a new computer.",
+      "The Active Directory check before the wipe now accepts an existing computer in any OU when the join account may reset its password there.",
+      "When the join account may not reset it, the check says so in plain words with the OU path, for example: CHI-LR90RA39Q is already in Active Directory and the join account may not reset it (BusinessUnits / Region-A / Computers / Physical). Remove it from Active Directory or give the join account Reset Password there, then press Retry.",
+      "Engine 0.13.62 (unchanged). No new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.76",
+    "date": "2026-10-26",
+    "title": "Setup carries on before any sign-in after a restart",
+    "changes": [
+      "After the domain join restart on the company network, the domain's sign-in notice stopped the setup screen's automatic sign-in, and the device waited for someone to press OK or showed the sign-in screen before it was ready. Every first boot restart now carries on before Windows signs anyone in (through Windows' own setup hook, as SCCM's task sequence does), with the setup screen showing, so neither the notice nor the sign-in screen can appear before Ready.",
+      "The connect screen for a VPN sign-in away from the office still uses the setup session, where no domain policy holds its sign-in.",
+      "Engine 0.13.62. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.75",
+    "date": "2026-10-26",
+    "title": "Hybrid: the domain join at first boot reads the join file",
+    "changes": [
+      "Windows refused the domain join file at first boot (The parameter is incorrect): it reads the file in the form its own join tool saves, UTF-16. The file is now handed over in that form, and the step names the form Windows took or each refusal.",
+      "Engine 0.13.61. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.74",
+    "date": "2026-10-26",
+    "title": "Hybrid: the local administrator is set before the domain join, as SCCM does",
+    "changes": [
+      "Hybrid jobs now join the domain at first boot, right after the local administrator password is set, instead of during Windows setup. On the company network the domain's password rules refused the LocalAdmin password from Settings, because the device was already in the domain when the password was set.",
+      "The join file still comes from Nimbus Server before the disk is erased; Windows takes it at first boot (djoin, offline) and restarts once so the join takes effect. The enrollment package for Intune is applied after that restart. The old way stays available as joinAt setup on the domain join step.",
+      "When the domain's password rules refuse the local administrator password, the step now says so with Windows' reason and stops at once for IT, instead of retrying silently.",
+      "Engine 0.13.60. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.73",
+    "date": "2026-10-26",
+    "title": "Hybrid jobs enroll in Intune with the provisioning package",
+    "changes": [
+      "Hybrid jobs can run the same enrollment package as Entra-only jobs, as the SCCM image does: Windows joins the domain in its setup, then first boot applies the package and the device enrolls in Intune right away.",
+      "For hybrid jobs the ready check confirms the Intune enrollment and the first Intune check-in, not a Microsoft Entra join (that follows by itself once Entra Connect syncs the device), and records what dsregcmd shows.",
+      "Engine 0.13.59. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.72",
+    "date": "2026-10-26",
+    "title": "Imaging time leaves out the wait for the VPN sign-in",
+    "changes": [
+      "When a device waits on the connect screen for its person, the clock on the screen stops where imaging ended, and the Ready screen says how long imaging took without the wait.",
+      "ServiceNow gets the imaging time and the moment imaging ended with the first event of the wait, and the minutes waited when the sign-in is done, so reports can leave the wait out.",
+      "Engine 0.13.58. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.71",
+    "date": "2026-10-26",
+    "title": "No Windows Update restarts while setup waits",
+    "changes": [
+      "A device waiting on the connect screen overnight was still restarted by Windows Update. Automatic Windows updates are now off while the setup screen is signed in, and back on at Ready, when Intune manages them.",
+      "Engine 0.13.57. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.70",
+    "date": "2026-10-25",
+    "title": "Connect screen: Cisco Secure Client comes to the front",
+    "changes": [
+      "Cisco Secure Client opened its window where no one could see it: it places its window beside the taskbar, and the setup screen had none. The connect screen now gives it a taskbar position along the bottom of the screen, and the Open Cisco Secure Client button moves its window onto the screen and in front of the setup screen.",
+      "The job timeline shows where Secure Client's window was and whether it had to be moved.",
+      "Engine 0.13.56. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.69",
+    "date": "2026-10-25",
+    "title": "Connect screen keeps responding while the VPN connects",
+    "changes": [
+      "The connect screen stopped responding for a while once Cisco Secure Client connected. Its notification area now runs on a thread of its own, so what Secure Client does there can no longer freeze the screen, and the screen no longer takes the keyboard from Secure Client when the VPN comes up.",
+      "The job timeline now shows when the company network starts or stops answering, if the screen ever stops responding (and what it was doing), and any error the screen survives.",
+      "Engine 0.13.55. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.68",
+    "date": "2026-10-25",
+    "title": "Connect screen: Cisco Secure Client stays open",
+    "changes": [
+      "Cisco Secure Client opened its window on the connect screen and hid it again at once, because the setup screen has no notification area for its icon. The connect screen now provides one for its own session, and the Open Cisco Secure Client button does what a click on the Secure Client icon does, so its window opens the normal way.",
+      "If the window still does not stay open, the screen says so and the job timeline shows what happened. The status line beside the button no longer runs off the card on small screens.",
+      "Engine 0.13.54. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.67",
+    "date": "2026-10-25",
+    "title": "Connect screen opens Cisco Secure Client reliably",
+    "changes": [
+      "The Open Cisco Secure Client button now finds the Secure Client window and brings it to the front, also when it starts hidden or minimized. The setup screen has no taskbar or notification area, where Secure Client normally sits, so its window did not appear before.",
+      "When Secure Client closes right away or shows no window, the screen says so in plain words, and the job timeline in ServiceNow shows what happened on the device.",
+      "Engine 0.13.53. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.66",
+    "date": "2026-10-25",
+    "title": "Ready check shows only what the device does; no update restarts during setup",
+    "changes": [
+      "The ready check on the device screen lists only what this device will do from the start. A hybrid job no longer shows Joined to Microsoft Entra above the domain join until that step is skipped, and steps switched off or not for this device do not show at all.",
+      "Windows Update no longer restarts the device by itself while the setup screen is signed in. A laptop waiting on the connect screen overnight had three update restarts in a row.",
+      "The connect screen keeps the setup session without a desktop: an Explorer started from a dialog or a download there is closed at once. It also says plainly that Nimbus never keeps the password.",
+      "Engine 0.13.52. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.65",
+    "date": "2026-10-25",
+    "title": "Connect screen for the first sign-in away from the office",
+    "changes": [
+      "A remote hybrid laptop now finishes on a connect screen instead of the sign-in screen: the person opens Cisco Secure Client and connects the VPN the usual way, then signs in once with their company account on the screen. Windows checks that sign-in with a domain controller over the VPN and remembers it, so the sign-in screen that follows works at home without the VPN.",
+      "This is the new default first sign-in for the Cisco Secure Client step (firstSignIn connect). The Start Before Logon module is no longer needed for it, because the company VPN signs in with SAML, which Cisco does not allow before logon. Start Before Logon stays available as firstSignIn start-before-logon.",
+      "First boot checks that Windows really made the person's profile before it opens the sign-in screen, which then offers that account. The password never leaves the screen. IT can still cancel the job or skip the VPN sign-in in ServiceNow while it waits.",
+      "Engine 0.13.51. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.64",
+    "date": "2026-10-24",
+    "title": "Engine 0.13.50 publishes (Cisco Secure Client step)",
+    "changes": [
+      "Nimbus Server now carries the Secure Client step's first sign-in scripts, so it can publish engine 0.13.50 (the publish of 0.13.50 on 0.1.63 stopped on a missing file).",
+      "Engine 0.13.50 (the Cisco Secure Client step)."
+    ]
+  },
+  {
+    "version": "0.1.63",
+    "date": "2026-10-24",
+    "title": "Cisco Secure Client step",
+    "changes": [
+      "New step Cisco Secure Client: the VPN, its Start Before Login module and the company profile come from three Content Library items picked in the step, so a new Cisco version or profile is one upload and one pick. Every file is checksum-checked, both installers must carry a valid Cisco signature and the version the step names, all before anything is installed.",
+      "With Start Before Logon set to first sign-in, a remote hybrid laptop gets the network sign-in button for its first sign-in (connect the VPN, then sign in with the domain account); after that first domain sign-in a one-time task turns it off and removes the module.",
+      "Engine 0.13.50. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.62",
+    "date": "2026-10-24",
+    "title": "Install an Intune app step; Windows Update heartbeat",
+    "changes": [
+      "New step Install an Intune app: a Win32 app package (.intunewin) from the Content Library is checked (its integrity code and checksum), unpacked and installed at first boot before the ready check, with a time limit and a proof (a file or a registry value). The first use is the company wallpaper package, so the lock screen policy finds its files; next is Cisco Start Before Logon for the first sign-in of remote hybrid devices.",
+      "The lab Windows Update step reports progress every minute and stops at its time limit.",
+      "Engine 0.13.49. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.61",
+    "date": "2026-10-23",
+    "title": "Ready waits for the real sign-in screen; hybrid checks faster off the network",
+    "changes": [
+      "Ready is reported only once the setup session has fully signed out. On a domain-joined device with no domain controller, Windows showed Please wait for about 3 minutes while signing it out, and Ready had been reported at the start of that wait.",
+      "Hybrid devices look up their domain controller in DNS first, so off the company network the ready check and the log upload no longer wait on the domain controller search (about 50 seconds each look in the VM test); the off-network allowance is 30 seconds.",
+      "Engine 0.13.47. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.60",
+    "date": "2026-10-23",
+    "title": "Hybrid jobs upload Windows join logs",
+    "changes": [
+      "Jobs that join the domain now upload Windows own record of the join with their logs: NetSetup.log, the domain join lines of the setup log, and what Windows says at the end (in a domain or not, whether a domain controller answered). Anything that looks like the join file secret is cut out first.",
+      "Engine 0.13.46. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.59",
+    "date": "2026-10-23",
+    "title": "Drivers in folders named with brackets are added again",
+    "changes": [
+      "Driver files in a pack folder whose name holds [ or ] (for example Audio [Realtek]) were silently left out: PowerShell read the brackets as a pattern, so the copy found nothing. Paths are taken literally now (found by the drivers bench run: 4 of 105 files looked missing).",
+      "The drivers left for first boot (NimbusDriversLate) are moved into place instead of copied: the step took 66 s for 101 folders on a VM, now about none.",
+      "Engine 0.13.45. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.58",
+    "date": "2026-10-23",
+    "title": "No restart before the sign-in screen; drivers during the Intune wait (switch); hybrid off the network",
+    "changes": [
+      "When every check passes, the setup screen now signs out straight to the sign-in screen. The device restarts only when Windows is waiting for a restart (servicing, Windows Update, a new name, a domain join, or a driver that asked for one). The restart cost about 80 seconds.",
+      "NimbusDriversLate=true (a switch for a bench test): only the drivers a device needs to start, reach the network and take input go in before Windows starts; display, audio, camera, Bluetooth and the rest install in the background at first boot while enrollment and the Intune check run, and the ready check waits for them.",
+      "Hybrid devices imaged away from the company network reach the sign-in screen: when no domain controller answers at all, joined is enough, and Windows connects to the domain on the office network. A domain controller that answers but refuses the computer still stops the job.",
+      "Engine 0.13.44. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.57",
+    "date": "2026-10-23",
+    "title": "Active Directory check fixed",
+    "changes": [
+      "The Active Directory check failed on nimbus-srv01 (the property SecurityMasks cannot be found on this object): PowerShell shows an AD entry's attributes in place of its .NET members. The lookups now use a plain directory search that returns the object's access list with it.",
+      "Engine 0.13.43 (unchanged)."
+    ]
+  },
+  {
+    "version": "0.1.56",
+    "date": "2026-10-23",
+    "title": "Local admin works on domain-joined devices",
+    "changes": [
+      "The local admin step now checks Administrators from the account's side, by SID. On a domain-joined device off the office network, listing the group's members waited minutes for a domain controller and then said the account was not an administrator; the next try then stopped on already a member (seen in the hybrid VM test).",
+      "Engine 0.13.43. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.55",
+    "date": "2026-10-23",
+    "title": "Hybrid join: Active Directory is checked before the join file is made",
+    "changes": [
+      "New request domain-computer-check: before a hybrid job erases anything, Nimbus Server looks the device name up in Active Directory as its service account (read only) and says whether it exists, where, whether it is turned off, when it last signed in, and whether the account may reset it for reuse.",
+      "New request domain-join-test (Settings, Domain Join, Test): checks that the account reaches a domain controller, finds the OU, may create computers there and reset them, and that djoin is on the server. Nothing is created or changed in Active Directory.",
+      "Engine 0.13.42 (unchanged)."
+    ]
+  },
+  {
+    "version": "0.1.54",
+    "date": "2026-10-23",
+    "title": "Hybrid join: the device name is checked in Active Directory before the wipe",
+    "changes": [
+      "Jobs that join the domain wait for ServiceNow's Active Directory check of the device name before anything is erased; a name already in Active Directory (or a check that failed) stops the job there, in plain words, and Retry asks again.",
+      "The domain join step waits while Nimbus Server is still making the join file, and says why when it cannot be made.",
+      "The ready check confirms the device's secure channel to the domain (the row Joined to the domain); a device that did not join never reaches Ready.",
+      "Engine 0.13.42. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.53",
+    "date": "2026-10-23",
+    "title": "Windows downloads straight into one file, checked as it lands",
+    "changes": [
+      "Windows comes down in up to 6 connections at once, each fetching the next piece of the file and writing it in place; pieces get smaller towards the end so no connection is left alone with a big one. The file is checked (SHA-256) while it fills in, so there are no parts to join and no second read of 4.8 GB: on the bench line the check finished 0.1 s after the last byte, and a 5.1 GB download took 67 s instead of 98 s.",
+      "A piece that drops goes on from its last byte; what is down is kept, so a retried step goes on from there. An HTTP error page is never written into the file.",
+      "Drivers: the boot image network and storage drivers go into Windows in the same DISM call as the model's pack (one call instead of two), and the step result says how long the copy and DISM each took.",
+      "Engine 0.13.41. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.52",
+    "date": "2026-10-20",
+    "title": "Time left no longer counts a slow download twice",
+    "changes": [
+      "The time left on the screen is estimated from the device's own pace with the Windows download left out: after a download slowed by the network it said 25 minutes left when about 11 minutes of local steps remained.",
+      "Engine 0.13.40. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.51",
+    "date": "2026-10-20",
+    "title": "ServiceNow shows the same percent as the device",
+    "changes": [
+      "Between real progress updates the engine now estimates the percent with the same eased curve as the splash, so ServiceNow shows the number on the device's screen (it was 2 to 5 percent behind during downloads: a straight line against the screen's curve).",
+      "The driver line says the pack was unpacked while Windows was applied.",
+      "Engine 0.13.39. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.50",
+    "date": "2026-10-19",
+    "title": "Splash restored; faster downloads on slow lines",
+    "changes": [
+      "The splash is back exactly as before 0.13.34 (glows, animations, smooth percent, clock by the second): on a ThinkPad T580 it was not what slowed the download, and Nick prefers it.",
+      "The driver pack downloads (and unpacks) while Windows is applied, no longer at the same time as the Windows download, so on a slow line the two do not share it.",
+      "Windows downloads in 4 parts by default (twice as fast on good lines, no slower on limited ones, one connection again if anything fails). The start-of-job download test and network card tuning run only when asked for (NimbusSpeedProbe, NimbusNicTune = true).",
+      "Engine 0.13.38. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.49",
+    "date": "2026-10-19",
+    "title": "Download test compares the old Nimbus way",
+    "changes": [
+      "The download test at the start of a job also measures WinPE's own curl.exe (the one the old Nimbus ran) and the download with WinPE's firewall off (as OSDCloud-style boots run). Whichever is clearly faster is kept for that job; the first step's line says what was measured and used.",
+      "Engine 0.13.37. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.48",
+    "date": "2026-10-19",
+    "title": "Windows downloads over several connections when that is faster",
+    "changes": [
+      "The download test at the start of a job also measures 4 connections at once. When they are clearly faster than one (one connection got about 6 MB/s on the office network whatever the device, driver or screen), Windows comes in 4 parts at once with curl, each retried on its own, then joined and checked against its SHA-256; if that fails, the usual one-connection download runs. The Apply Windows line says which. NimbusCurlStreams sets the number of parts.",
+      "Engine 0.13.36. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.47",
+    "date": "2026-10-19",
+    "title": "Even lighter screen in WinPE",
+    "changes": [
+      "In WinPE (no graphics driver) the splash changes less often: the elapsed clock by the minute, the ring and percent by whole percents, news checked every 2 seconds. Each change there is drawn by the processor, often the whole screen, which slowed downloads (the splash still held a lab VM at 62% after 0.13.34). Devices with a graphics driver look the same as before.",
+      "Engine 0.13.35. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.46",
+    "date": "2026-10-19",
+    "title": "Lighter screen in WinPE: faster downloads",
+    "changes": [
+      "In WinPE (no graphics driver) the splash no longer runs never-ending animations (the ready check spinner, the pulsing step dot) or blurred glows on the parts that update: there the processor draws every frame, and a download test showed the splash holding it at 100% and halving the download (22.5 MB/s with it, 42.4 MB/s without, on a lab VM). Devices with a graphics driver look the same as before.",
+      "Engine 0.13.34. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.45",
+    "date": "2026-10-19",
+    "title": "Download test at the start of every job",
+    "changes": [
+      "At the start of a job, before anything is erased, the device downloads the Windows file for a few seconds three ways (as is, with the screen stopped, IPv4 only) and records the speed, the processor load, the network driver, its address, gateway, DNS and DHCP server: the first step's line says it all, to find why some office devices download at 3 to 6 MB/s. NimbusSpeedProbe = false turns it off.",
+      "Engine 0.13.33. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.44",
+    "date": "2026-10-19",
+    "title": "Network card tuned for speed at the start of a job",
+    "changes": [
+      "At the start of a job, before anything is erased, a wired card on a driver the stick loads (the ThinkPad T580's and T480s's Intel I219-V downloaded at 3 to 4 MB/s) is measured, given the usual I219 fixes (Energy Efficient Ethernet and power saving off, flow control and interrupt moderation off, buffers at their maximum), restarted and measured again; the new settings stay only when clearly faster. The first step's line says what it measured and did. NimbusNicTune = false turns it off.",
+      "The driver check reads the bound driver from the registry in WinPE (it said unknown). A fuller download test can be turned on with NimbusSpeedProbe = true.",
+      "Engine 0.13.32. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.43",
+    "date": "2026-10-19",
+    "title": "Maker's network driver in WinPE; live download percent",
+    "changes": [
+      "At the start of a job, before anything is erased, a wired adapter running on WinPE's own driver gets the maker's newer driver from the USB stick (a ThinkPad T580 downloaded Windows at about 3 MB/s on WinPE's built-in Intel driver). The device facts line says which driver it used. NimbusNicUpgrade = false turns it off.",
+      "During the Windows download the device tells ServiceNow its percent at least every 5 seconds, so ServiceNow keeps up with the device's screen.",
+      "Engine 0.13.31 lists the Microsoft 365 Apps step for the step editor. Sticks update themselves; no new USB stick needed."
+    ]
+  },
+  {
+    "version": "0.1.42",
+    "date": "2026-10-16",
+    "title": "Faster drivers and Ready; Microsoft 365 Apps step",
+    "changes": [
+      "The driver pack is unpacked while Windows downloads (the network is the wait there), so the drivers step only matches and adds the drivers: about 1.5 minutes less on the lab VMs.",
+      "Intune is asked for its first check-in right after the enrollment, the ready check looks every 10 seconds and asks Intune every minute, and the final wait for the sign-in screen checks every 5 seconds: about 30 seconds to a few minutes sooner to Ready.",
+      "New step for the engine: Install Microsoft 365 Apps from an Office Deployment Tool configuration (the XML in the task sequence step). It runs in the background at first boot and the ready check waits for it. It appears in the step editor once ServiceNow adds it.",
+      "Engine 0.13.30 (sticks update themselves; no new USB stick needed)."
+    ]
+  },
+  {
+    "version": "0.1.41",
+    "date": "2026-10-16",
+    "title": "Local admin step fixed, secrets on retries, faster retries after a network drop",
+    "changes": [
+      "Set the local admin no longer stops when a policy already on the device (an Intune security baseline) blocks local accounts from signing in over the network: Windows accepted the password, so the check passes (IMG0001082).",
+      "A step that runs again gets its secret again: what an engine run fetched stays in memory for that run, and ServiceNow is asked again as a retry of the step when it already sent it. IT Retry asks fresh, so a password fixed meanwhile is used.",
+      "The local admin password is proved: the device computes the same fingerprint ServiceNow writes when it sends it, and ServiceNow says on the timeline whether they match. At Ready the device says whether Intune LAPS has already changed the password.",
+      "A step that failed while the network was down tries again as soon as ServiceNow answers (checked every 5 seconds), not after 1 or 5 minutes.",
+      "The device menu shows why keeping user files is not offered, with no toggle.",
+      "Engine 0.13.29 and boot script 0.9.7 (sticks update themselves; no new USB stick needed)."
+    ]
+  },
+  {
+    "version": "0.1.40",
+    "date": "2026-10-16",
+    "title": "Dell drivers in WinPE too",
+    "changes": [
+      "Packs marked to unpack in Windows are unpacked in WinPE first: Lenovo's with the 64-bit innoextract (proved on a VM: the T14 Gen 5 pack unpacked in 93 s and its drivers added before Windows starts), any other with its own extractor when that is a 64-bit program WinPE can run (Dell's Update Packages are). The result says which. Only if both fail does the pack unpack in Windows as before.",
+      "Engine 0.13.28 (sticks update themselves; no new USB stick needed)."
+    ]
+  },
+  {
+    "version": "0.1.39",
+    "date": "2026-10-16",
+    "title": "Lenovo drivers in WinPE, for real",
+    "changes": [
+      "innoextract is now the 64-bit build (1.10-dev with its libraries, from the MSYS2 project). The official build is 32-bit, and WinPE runs no 32-bit programs, so on the VM the Lenovo pack fell back to the Windows-side unpack. The 64-bit one unpacks the T14 Gen 5 pack (183 drivers) in 35 seconds.",
+      "The Windows download and the driver pack download each use their own copy of curl.exe (one locked the other's on the VM and cost a 60 second retry).",
+      "Engine 0.13.27 (sticks update themselves; no new USB stick needed)."
+    ]
+  },
+  {
+    "version": "0.1.38",
+    "date": "2026-10-16",
+    "title": "Dell drivers matched in WinPE",
+    "changes": [
+      "Dell and other packs that unpack in WinPE add only the drivers this device's hardware names (they used to add every file in the pack), timed in the result; first boot fills devices that came up without a driver.",
+      "innoextract is used only for packs that otherwise unpack in Windows (Lenovo).",
+      "Engine 0.13.26 (sticks update themselves; no new USB stick needed)."
+    ]
+  },
+  {
+    "version": "0.1.37",
+    "date": "2026-10-16",
+    "title": "Lab: every pack driver in WinPE on request",
+    "changes": [
+      "NimbusDriversAll=true adds every driver file in the pack in WinPE too (lab VMs, whose hardware matches none, use it to prove the offline add).",
+      "Engine 0.13.25 (sticks update themselves; no new USB stick needed)."
+    ]
+  },
+  {
+    "version": "0.1.36",
+    "date": "2026-10-15",
+    "title": "No blank screens, network proof, percent at every restart",
+    "changes": [
+      "The splash can no longer end in a blank blue screen: if it ever stops, the boot image starts it again within 5 seconds (on every waiting screen and through the whole job), and the splash survives its own errors and notes why it ended.",
+      "The device sends the network's own evidence when it says hello: the DNS suffix DHCP gave it, the DHCP and DNS servers, and whether a domain controller for that suffix answers. ServiceNow uses it to decide office network, and the screen shows ServiceNow's words for it.",
+      "Device menu: no Recommended for this model tag; reimaging says the owner is whoever signs in, as IntuneSync assigns it.",
+      "ServiceNow gets the screen's percent before every restart and first thing when Windows comes up.",
+      "Engine 0.13.24 and boot image script 0.9.6 (sticks update themselves; no new USB stick needed)."
+    ]
+  },
+  {
+    "version": "0.1.35",
+    "date": "2026-10-15",
+    "title": "curl downloads and drivers in WinPE",
+    "changes": [
+      "Windows downloads with Microsoft's own curl.exe, exactly as the old Nimbus did: one stream, resuming where it stopped, retrying any error, the checksum checked after. The engine's own downloader is only the fallback. The Apply Windows result says curl and the speed.",
+      "The driver pack downloads at the same time as Windows, not after it.",
+      "Lenovo driver packs are unpacked in WinPE with innoextract (about a minute, no Defender scanning every file) and only the drivers this device's hardware names are added to Windows before it starts. No driver installs during Windows setup, so no network drops; first boot only fills devices that came up without a driver. If anything goes wrong in WinPE, the old way (unpack in Windows) runs instead.",
+      "Every device gets the boot image's own network and storage drivers it matches added to Windows, so a model with no pack (Dell Pro 5 16) still comes up online.",
+      "WinPE's TCP receive auto-tuning and power plan are read, set (normal, High performance) and logged in the device facts.",
+      "ServiceNow gets the device's percent every 3 seconds.",
+      "Engine 0.13.23 (sticks update themselves; no new USB stick needed)."
+    ]
+  },
+  {
+    "version": "0.1.34",
+    "date": "2026-10-12",
+    "title": "Faster driver installs",
+    "changes": [
+      "Drivers install in one pnputil call per round again, with only the matched files in it. One call per file took 2 to 3 minutes each on the live T480s (4 of 28 in 8 minutes).",
+      "While drivers install, Windows does not ask Windows Update for a better driver at each device (put back afterwards); the maker's pack is the driver wanted.",
+      "Engine 0.13.22 (sticks update themselves; no new USB stick needed)."
+    ]
+  },
+  {
+    "version": "0.1.33",
+    "date": "2026-10-12",
+    "title": "Curl-style downloads, a site list on the menu, matching percent",
+    "changes": [
+      "Windows and driver downloads start as one plain stream, the way the old Nimbus (curl) did, and keep it when it reaches 25 MB/s within 12 seconds; otherwise 8 pieces take over. On the office network 8 range pieces ran at 6 to 8 MB/s. Every download now names itself (User-Agent). The Apply Windows result says which way it went and both speeds (variable NimbusSingleFirstMBps, 0 for pieces at once).",
+      "Device menu: a click on the Name field opens every site at once (one click picks it), typed letters narrow the list or make a new code, and a cursor shows that the field takes typing. No more clicking through the sites one by one.",
+      "The boot screen no longer says Not an office network when ServiceNow is set to always ask for a tech code; it says a tech code is needed.",
+      "ServiceNow shows the same overall percent as the device ring, including the ring's own advance during long steps.",
+      "Engine 0.13.21 and boot image script 0.9.5 (sticks update themselves; no new USB stick needed)."
+    ]
+  },
+  {
+    "version": "0.1.32",
+    "date": "2026-10-12",
+    "title": "One restart, Nimbus lock screen and wallpaper, live progress",
+    "changes": [
+      "No restart in the middle of setup unless Windows is waiting for one. The first live T480s restarted after its drivers for nothing, showed the sign-in screen, then restarted again at the end. Now the splash stays up until the one restart to the sign-in screen, which is ready when it appears. A driver that needs a restart still gets one at once.",
+      "During setup the lock screen is off, so any restart goes straight back into the splash; it is put back when setup ends.",
+      "Lock screen and wallpaper: until the task sequence sets its own, every device gets the Nimbus default images (each one on its own), shipped with the engine and checked like the others.",
+      "ServiceNow shows the same overall percent and line as the device (download, drivers and any long step), at most every 10 seconds.",
+      "Engine 0.13.20 (sticks update themselves; no new USB stick needed)."
+    ]
+  },
+  {
+    "version": "0.1.31",
+    "date": "2026-10-12",
+    "title": "Faster downloads and drivers on the office network",
+    "changes": [
+      "Downloads go direct, not through a web proxy that WinPE finds on its own. On the office network the Windows download went through the company proxy at about 6 MB/s and dropped connections; the old Nimbus (curl) goes direct and was much faster side by side. The proxy is used only when the host cannot be reached without it (variable NimbusDownloadProxy forces either).",
+      "Drivers: only the driver files in the maker's pack that match this device's hardware are installed, then Windows looks for devices again so new ones get theirs too. The first live T480s was installing all 119 files of its pack at about a minute each. NimbusDriversAll=true installs the whole pack as before.",
+      "The Apply Windows result shows the download time, rate, streams and route; the device facts show the network adapter and its link speed.",
+      "Restarts are announced with a countdown on the screen (10 s into Windows, 15 s in Windows) instead of happening without warning.",
+      "Device menu: the sequence last started at this bench is preselected, and the device card says where the site came from (office subnet, the last device started here, typed or picked here).",
+      "While a graphics driver installs, the splash waits for the screen to settle and redraws once, full screen and on top, instead of blinking with every change.",
+      "Engine 0.13.19 and boot image script 0.9.4 (sticks update themselves)."
+    ]
+  },
+  {
+    "version": "0.1.30",
+    "date": "2026-10-12",
+    "title": "Type a site on the device, and cancelled jobs end on the device",
+    "changes": [
+      "Device menu: the tech can type a site code on the Name field (2 to 6 letters or digits), or pick one with Left and Right. A new code is added to Sites in ServiceNow and the admins are told. The preview shows the new name, and a reimaged device whose site changes says so.",
+      "Device menu: every task sequence is tagged Entra only or Hybrid (domain joined).",
+      "A job cancelled in ServiceNow now ends on the device instead of waiting forever. ServiceNow says cancelled, or refuses the job three times in a row. Before the wipe the device says nothing was erased and restarts into its old Windows; after the wipe it says there is no Windows now and turns off; in Windows it says setup did not finish and restarts.",
+      "Engine 0.13.18 and boot image script 0.9.3 (sticks update themselves; no new USB stick needed).",
+      "New boot images start the splash first and run WinPE's own setup hidden behind it, so no console window flashes at start (this one needs a new boot image)."
+    ]
+  },
+  {
+    "version": "0.1.29",
+    "date": "2026-10-12",
+    "title": "Live laptops with BitLocker start imaging",
+    "changes": [
+      "Engine 0.13.17: the check before the wipe no longer stops on a laptop whose old Windows drive is BitLocker-locked (first live ThinkPad T480s: \"Cannot find drive. A drive with the name 'C' does not exist\"). A locked drive reads as not there, and the partition step erases it as before; nothing needs unlocking or decrypting first."
+    ]
+  },
+  {
+    "version": "0.1.28",
+    "date": "2026-10-11",
+    "title": "The job names the device's Intune record",
+    "changes": [
+      "Engine 0.13.16: the ready check records the device's Intune device ID, its Entra device ID, the enrollment server and the enrolling account, and counts the enrollment only when the server is Microsoft Intune, so anyone can look the device up in Intune or IntuneSync from the job."
+    ]
+  },
+  {
+    "version": "0.1.27",
+    "date": "2026-10-11",
+    "title": "Faster to Ready after the Intune join",
+    "changes": [
+      "Engine 0.13.15: the device asks Intune for its first check-in as soon as it is enrolled and after each restart, so the check-in happens while drivers install and the ready check no longer waits for it."
+    ]
+  },
+  {
+    "version": "0.1.26",
+    "date": "2026-10-11",
+    "title": "Ready waits for the first Intune check-in",
+    "changes": [
+      "Engine 0.13.14: after the device enrolls in Intune, the ready check asks Windows for an Intune sync and waits (up to 15 minutes) until the first check-in succeeds, so Intune has the device's serial and IntuneSync can list it. A device that enrolled but never checks in goes to Needs attention with that reason."
+    ]
+  },
+  {
+    "version": "0.1.25",
+    "date": "2026-10-10",
+    "title": "Devices join Entra under their Nimbus name",
+    "changes": [
+      "Engine 0.13.13: the Entra enrollment package is checked and kept aside in the boot image, then applied in Windows at first boot, when the device already has its Nimbus name. Before, Windows took the package early in its setup and the device joined Entra under a random name (WIN-...).",
+      "Engine 0.13.13: the lock screen and wallpaper step reads back what Windows will use and checks each image's SHA-256, so the job proves both are set."
+    ]
+  },
+  {
+    "version": "0.1.24",
+    "date": "2026-10-10",
+    "title": "Ready means really joined",
+    "changes": [
+      "Engine 0.13.12: when a task sequence joins Microsoft Entra, the ready check confirms the device is Entra joined and enrolled in Intune (waiting up to 15 minutes for the enrollment) before it says Ready, and names the tenant.",
+      "Engine 0.13.12: the local admin step checks that the account is in Administrators and that its password signs in, whatever the account is called."
+    ]
+  },
+  {
+    "version": "0.1.23",
+    "date": "2026-10-10",
+    "title": "Tech password on the boot stick screen",
+    "changes": [
+      "Engine 0.13.11 with boot stick update 0.9.2: the tech code screen takes the team's tech password (up to 12 digits) as well as a personal six-digit code. Sticks pick this up by themselves at their next start; none needs to be made again."
+    ]
+  },
+  {
+    "version": "0.1.22",
+    "date": "2026-10-10",
+    "title": "Enrollment package check",
+    "changes": [
+      "Engine 0.13.10: the Entra enrollment package is checked against the SHA-256 ServiceNow sends with the plan step or with the package link, and a link sent without one stops with a message that says what is missing."
+    ]
+  },
+  {
+    "version": "0.1.21",
+    "date": "2026-10-10",
+    "title": "Ready for the first live laptops",
+    "changes": [
+      "Engine 0.13.9: a step ServiceNow switches off for a job (for example the Intune join once the test limit of 3 devices is reached) is skipped, with the reason on the device screen and the job timeline, instead of being run.",
+      "Engine 0.13.9: a download that stops because the network dropped says so in plain words, and the Windows step says how much of an earlier try it could reuse."
+    ]
+  },
+  {
+    "version": "0.1.20",
+    "date": "2026-10-10",
+    "title": "BIOS settings without a password first",
+    "changes": [
+      "Engine 0.13.8: BIOS settings (Lenovo and Dell) are tried without a password first; the stored BIOS password is used only when the BIOS asks for it, so devices with and without a BIOS password both work. The job log says which way it went."
+    ]
+  },
+  {
+    "version": "0.1.19",
+    "date": "2026-10-10",
+    "title": "Monthly updated Windows images, faster and sturdier downloads",
+    "changes": [
+      "Builds this month's fully updated Windows image when ServiceNow asks (Build Updated Image, or once a month after Patch Tuesday): Microsoft's download, one edition, the newest cumulative update and the .NET update added, cleaned up and uploaded to our Azure storage. Devices then install an image that is already up to date instead of updating for an hour after setup.",
+      "Each image gets its own file name with its date, so an image a device is downloading is never replaced. When this month's update is already in the newest image, nothing is built and ServiceNow shows No new updates.",
+      "A build cut off by a restart is cleaned up by itself on the next request.",
+      "Engine 0.13.7: installs the updated image when ServiceNow hands one out, and large downloads come in several pieces at once.",
+      "Engine 0.13.7: when a download stops partway (an outage, an expired link), the pieces already downloaded are kept and the next try carries on from them instead of starting the whole download again. A refused link stops at once with a plain message instead of retrying for minutes."
+    ]
+  },
+  {
+    "version": "0.1.18",
+    "date": "2026-10-10",
+    "title": "Back on its feet faster after a network outage",
+    "changes": [
+      "Engine 0.13.6: before trying a step again, the device clears Windows memory of failed name lookups and asks for a new network address if it lost it. In the lab, with the cable pulled for 4 minutes, the first retry failed only because Windows still remembered the outage; it now carries on at the first retry."
+    ]
+  },
+  {
+    "version": "0.1.17",
+    "date": "2026-10-10",
+    "title": "Windows Update finishes cleanly on Windows 11",
+    "changes": [
+      "Engine 0.13.5: an update that Windows Update keeps offering after it installed fine (the Windows Security platform update did, every round) is installed twice at most, so it no longer uses up the rounds and leaves a warning.",
+      "Right after a restart, the Windows Update search tries a few times while the update service starts, instead of failing the round."
+    ]
+  },
+  {
+    "version": "0.1.16",
+    "date": "2026-10-10",
+    "title": "Big Windows updates no longer look like a lost device",
+    "changes": [
+      "Engine 0.13.4: before each Windows update the device tells ServiceNow how long it may be quiet (a large cumulative update can block the network for a while until its restart), so ServiceNow waits that long before calling it lost.",
+      "Each keep-alive is written to the device log, sent or not, so a quiet spell can be explained afterwards."
+    ]
+  },
+  {
+    "version": "0.1.15",
+    "date": "2026-10-10",
+    "title": "Long installs keep ServiceNow posted",
+    "changes": [
+      "Engine 0.13.3: while Windows Update installs a large update, the device tells ServiceNow every 5 minutes that it is still working, so a long install is never mistaken for a lost device. The first lab run was stopped after 30 quiet minutes while it was installing the October cumulative update.",
+      "The driver install at first boot reports every 5 minutes the same way."
+    ]
+  },
+  {
+    "version": "0.1.14",
+    "date": "2026-10-10",
+    "title": "Imaging fixes itself before it asks for help",
+    "changes": [
+      "Engine 0.13.2: a step that fails tries again by itself, after one minute and then after five, before it asks IT; the job page shows each try. Checks that waiting cannot fix (the check before the wipe) still stop at once.",
+      "When the Windows install itself has to be tried again, its partition is formatted first, so a half-installed copy never mixes in.",
+      "Wipe and Retire works on drives larger than 2 GB (a size limit found in the lab run)."
+    ]
+  },
+  {
+    "version": "0.1.13",
+    "date": "2026-10-10",
+    "title": "What's New, health checks and a server that heals itself",
+    "changes": [
+      "Every update now carries notes like these. The console opens on What's New after an update, and ServiceNow can show the notes before and after Update Now.",
+      "The server reports its health to ServiceNow with every heartbeat: disk space, the ADK and WinPE add-on, the OSD module, the Azure links and when they expire, the signing certificate and the GitHub token. Anything at warn or bad can raise an alert.",
+      "If the Nimbus Server service stops unexpectedly, Windows starts it again.",
+      "If a request hangs (no progress for 90 minutes), the service ends it, answers it failed so ServiceNow knows, and goes on with the next one.",
+      "Engine 0.13.1: the screen that takes over after a boot stick updates itself also takes the keyboard."
+    ]
+  },
+  {
+    "version": "0.1.12",
+    "date": "2026-10-09",
+    "title": "Wipe and Retire, and logs that always arrive",
+    "changes": [
+      "Engine 0.13.0 can wipe every internal drive (NIST SP 800-88: the drive's own purge where it supports it, otherwise one pass of zeros reported as Clear), proves it with markers checked after the erase, and turns the device off.",
+      "Logs from a failure while the network was down are sent as soon as ServiceNow answers again.",
+      "Boot image bootstrap 0.9.1."
+    ]
+  },
+  {
+    "version": "0.1.11",
+    "date": "2026-10-09",
+    "title": "Boot sticks that update themselves",
+    "changes": [
+      "From Boot 1.5.0 on, a boot stick fetches the current start screens and bootstrap from Azure every time it starts, so menu and screen changes reach every stick without making new ones.",
+      "A Windows download that slows to a trickle is dropped and resumed; after six tries the job stops for IT with its logs instead of waiting silently.",
+      "The device menu asks for the last four characters of the serial before a wipe."
+    ]
+  },
+  {
+    "version": "0.1.10",
+    "date": "2026-10-09",
+    "title": "The device menu and Windows Update",
+    "changes": [
+      "Boot images can show the bench menu: choose a task sequence on the device, check the details, and start, or enter a tech code away from the office.",
+      "Engine 0.11.0 can install Windows updates at first boot (restarting and carrying on until nothing is left).",
+      "A new request lets ServiceNow pin any maker download by its SHA-256 (hash-download)."
+    ]
+  },
+  {
+    "version": "0.1.9",
+    "date": "2026-10-09",
+    "title": "Every internal drive",
+    "changes": [
+      "Windows goes on the fastest internal drive, and every other internal drive is cleaned, so two-drive devices no longer stop and no old data survives. USB drives and the boot stick are never touched.",
+      "Surface driver packs (msi) are supported.",
+      "The engine tells ServiceNow what it can do (features)."
+    ]
+  },
+  {
+    "version": "0.1.8",
+    "date": "2026-10-09",
+    "title": "Updates no longer blocked by an open console",
+    "changes": [
+      "An update goes through even when a console window from the previous version is still open."
+    ]
+  },
+  {
+    "version": "0.1.7",
+    "date": "2026-10-09",
+    "title": "Driver packs, domain join files and new Windows builds",
+    "changes": [
+      "Finds driver packs for Dell, HP and Microsoft models ServiceNow has no row for, checks them and hands ServiceNow a pinned link.",
+      "Makes offline domain join files for hybrid devices.",
+      "Checks Microsoft's catalog for new Windows builds, including Windows 10."
+    ]
+  },
+  {
+    "version": "0.1.6",
+    "date": "2026-10-09",
+    "title": "Clearer server links",
+    "changes": [
+      "Setup shows which Azure links are saved and tests them again by itself."
+    ]
+  },
+  {
+    "version": "0.1.5",
+    "date": "2026-10-09",
+    "title": "Server links from ServiceNow",
+    "changes": [
+      "ServiceNow can send new Azure links to the server, encrypted to a key only this server holds."
+    ]
+  }
+]

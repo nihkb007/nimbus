@@ -1,0 +1,23 @@
+<!-- Test configuration for the office-install step (Nick, 2026-10-16: "build an office XML now for testing, we would define
+     this in the task sequence step"). Microsoft 365 Apps for enterprise, 64-bit, Current Channel (Intune's default for
+     Microsoft 365 Apps), English. Before production, match the channel, products and language to Intune's Microsoft 365 Apps
+     assignment so Intune sees it as installed. The engine forces a silent install with the licence accepted and logs to
+     C:\ProgramData\Nimbus\Office\Logs. -->
+<Configuration>
+  <Add OfficeClientEdition="64" Channel="Current" MigrateArch="TRUE">
+    <Product ID="O365ProPlusRetail">
+      <Language ID="en-us" />
+      <ExcludeApp ID="Groove" />
+      <ExcludeApp ID="Lync" />
+      <ExcludeApp ID="OneDrive" />
+      <ExcludeApp ID="Bing" />
+    </Product>
+  </Add>
+  <Property Name="SharedComputerLicensing" Value="0" />
+  <Property Name="FORCEAPPSHUTDOWN" Value="TRUE" />
+  <Property Name="DeviceBasedLicensing" Value="0" />
+  <Property Name="SCLCacheOverride" Value="0" />
+  <Updates Enabled="TRUE" />
+  <RemoveMSI />
+  <Display Level="None" AcceptEULA="TRUE" />
+</Configuration>

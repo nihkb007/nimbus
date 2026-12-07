@@ -1,0 +1,73 @@
+<!--@meta title="Imaging Jobs" role="x_intune_imaging"-->
+<!--@css-->
+.nim-tools{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.badge.jb-wait,html[data-themed] .badge.jb-wait{background:var(--violet-bg);color:var(--violet-fg)}
+.nim-tools .nim-in{max-width:320px;margin:0}
+.nim-tools .nim-check{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin:0;cursor:pointer;user-select:none}
+.nim-tools .nim-check input{margin:0;width:16px;height:16px;flex:none;cursor:pointer}
+.nim-bar{height:6px;border-radius:3px;background:var(--surface2);border:1px solid var(--border);overflow:hidden;min-width:70px}
+.nim-bar i{display:block;height:100%;background:var(--blue)}
+.data-table td .nim-small{margin:0}
+.data-table tbody tr{cursor:pointer}
+<!--@eval-->
+<g:evaluate var="jvar_nim" object="false">
+  var d = { live: [], done: [], error: '', api: '' };
+  try {
+    var ws = new GlideRecord('sys_ws_definition');
+    ws.addQuery('service_id', 'nimbus');
+    ws.setLimit(1);
+    ws.query();
+    if (ws.next()) d.api = String(ws.getValue('base_uri')) + '/v1';
+    var U = IntuneImagingUtil;
+    var DONE = 'ready,closed,cancelled,rolled_back';
+    var lists = [['live', 'NOT IN', 100], ['done', 'IN', 60]];
+    // The page needs the Technician role; checked here too, so a plain query (no per-field ACL work) is safe and fast.
+    if (!U.isTechnician(gs.getUserID())) throw 'role';
+    var names = {};
+    var nameOf = function (gr, f) { var id = String(gr.getValue(f) || ''); if (!id) return ''; if (names[id] === undefined) names[id] = String(gr[f].getDisplayValue() || ''); return names[id]; };
+    for (var l = 0; l !== lists.length; l++) {
+      var j = new GlideRecord(U.TABLES.job);
+      j.addQuery('u_state', lists[l][1], DONE);
+      j.orderByDesc('sys_updated_on');
+      j.setLimit(lists[l][2]);
+      j.query();
+      while (j.next()) {
+        d[lists[l][0]].push({ id: j.getUniqueValue(), number: String(j.getValue('u_number') || ''), name: String(j.getValue('u_device_name') || ''),
+          serial: String(j.getValue('u_serial') || ''), sequence: nameOf(j, 'u_sequence'), owner: nameOf(j, 'u_owner'),
+          state: String(j.getValue('u_state') || ''), stateLabel: U.cancelLabel(j.getValue('u_state'), U.parseJson(j.getValue('u_facts'), {}) || {}) || String(j.u_state.getDisplayValue() || ''), percent: parseInt(j.getValue('u_percent'), 10) || 0,
+          message: String(j.getValue('u_last_message') || ''), source: String(j.u_source.getDisplayValue() || ''),
+          lab: String(j.getValue('u_lab')) === '1' || String(j.getValue('u_lab')) === 'true', ticket: String(j.getValue('u_ticket') || ''),
+          created: String(j.getValue('sys_created_on') || ''), started: String(j.getValue('u_started') || ''), finished: String(j.getValue('u_finished') || ''),
+          updated: String(j.getValue('sys_updated_on') || ''), wait: U.personWaitOf(j.getValue('u_state'), U.parseJson(j.getValue('u_facts'), {}) || {}) });
+      }
+    }
+  } catch (e) { d.error = 'server'; }
+  encodeURIComponent(JSON.stringify(d));
+</g:evaluate>
+<!--@body-->
+      <div class="ph">
+        <div class="ph-top">
+          <div class="ph-id">
+            <div class="ph-tile">&#128203;</div>
+            <div class="ph-idtext"><div class="ph-eyebrow">Imaging</div><h1 class="ph-title">Jobs</h1>
+              <div class="ph-sub" id="jobsSub">Every imaging job you can see. Open one for its timeline.</div></div>
+          </div>
+          <div class="ph-ctl"><button class="ph-btn" type="button" id="jobsRefresh">&#8635; Refresh</button><a class="ph-btn" href="intune_imaging_start.do">&#128187; Image a Device</a></div>
+        </div>
+      </div>
+      <script>window.NIM_DATA="${jvar_nim}";</script>
+      <div class="nim-wrap">
+        <div id="jobsNote"></div>
+        <div class="nim-tools">
+          <input id="jobsFilter" class="nim-in" type="text" autocomplete="off" placeholder="Filter by name, serial, job, owner or ticket"/>
+          <label class="nim-hint nim-check" for="jobsLab"><input type="checkbox" id="jobsLab"/><span>Show lab and test jobs</span></label>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Live Jobs<span class="nim-sub" id="liveCount"></span></span></div>
+          <div id="liveBody"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Finished<span class="nim-sub" id="doneCount"></span></span></div>
+          <div id="doneBody"></div>
+        </div>
+      </div>

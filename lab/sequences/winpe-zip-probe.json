@@ -1,0 +1,6 @@
+[
+  { "id": "p1", "type": "run-script", "name": "WinPE zip probe", "continueOnError": false,
+    "params": { "script": "lab:Test-NimbusWinPEZip.ps1",
+                "arguments": { "ZipUrl": "https://10.0.2.2:8787/lab/media/drivers/lab-driverpack.zip?sig=lab" } } },
+  { "id": "p2", "type": "log-upload", "name": "Upload logs", "params": {}, "continueOnError": true }
+]
